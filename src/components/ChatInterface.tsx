@@ -15,9 +15,13 @@ const MODELS = ["GPT-5.4", "Gemini 3 Pro", "Claude Opus", "Hamza-X"];
 export function ChatInterface() {
   const activeChatId = useChatHistoryStore((s) => s.activeChatId);
   const chats = useChatHistoryStore((s) => s.chats);
+  const hydrated = useChatHistoryStore((s) => s.hydrated);
+  const hydrationError = useChatHistoryStore((s) => s.hydrationError);
+  const scrollPositions = useChatHistoryStore((s) => s.scrollPositions);
   const createChat = useChatHistoryStore((s) => s.createChat);
   const appendMessage = useChatHistoryStore((s) => s.appendMessage);
-  const updateChatModel = useChatHistoryStore((s) => s.updateChatModel);
+  const setActiveModel = useChatHistoryStore((s) => s.setActiveModel);
+  const setScrollPosition = useChatHistoryStore((s) => s.setScrollPosition);
 
   const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
   const messages = activeChat?.messages ?? [];
@@ -26,13 +30,42 @@ export function ChatInterface() {
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastChatIdRef = useRef<string | null>(null);
+  const justSwitchedRef = useRef(false);
 
+  // Restore scroll position on chat switch (no flicker), then auto-scroll on new content.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages.length, thinking, activeChatId]);
+    const el = scrollRef.current;
+    if (!el) return;
+    if (lastChatIdRef.current !== activeChatId) {
+      lastChatIdRef.current = activeChatId;
+      justSwitchedRef.current = true;
+      const saved = activeChatId ? scrollPositions[activeChatId] : undefined;
+      el.scrollTop = saved ?? el.scrollHeight;
+      return;
+    }
+    el.scrollTo({ top: el.scrollHeight, behavior: justSwitchedRef.current ? "auto" : "smooth" });
+    justSwitchedRef.current = false;
+  }, [activeChatId, messages.length, thinking, scrollPositions]);
+
+  // Persist scroll position as the user scrolls within an active chat.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !activeChatId) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setScrollPosition(activeChatId, el.scrollTop));
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [activeChatId, setScrollPosition]);
 
   const setModel = (m: string) => {
-    if (activeChat) updateChatModel(activeChat.id, m);
+    if (activeChat) setActiveModel(activeChat.id, m);
   };
 
   const send = (text: string) => {
@@ -40,7 +73,7 @@ export function ChatInterface() {
     if (!value) return;
 
     let chatId = activeChatId;
-    let activeModel = model;
+    const activeModel = model;
     if (!chatId) {
       chatId = createChat({ model: activeModel });
     }
@@ -62,6 +95,17 @@ export function ChatInterface() {
   };
 
   const empty = messages.length === 0;
+
+  if (!hydrated && hydrationError) {
+    return (
+      <div className="flex h-full items-center justify-center px-4">
+        <div className="glass max-w-sm rounded-2xl p-6 text-center">
+          <p className="text-sm text-muted-foreground">Could not restore chat history.</p>
+          <p className="mt-1 text-[11px] font-mono text-rose-300">{hydrationError}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -100,7 +144,7 @@ export function ChatInterface() {
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div key={activeChatId ?? "empty"} className="space-y-6 animate-in fade-in duration-200">
               {messages.map((m, i) => (
                 <div
                   key={i}
