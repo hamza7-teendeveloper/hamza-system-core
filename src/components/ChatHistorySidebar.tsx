@@ -107,6 +107,40 @@ export function ChatHistorySidebar() {
             >
               <Plus className="h-4 w-4" />
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  title="Backup & restore"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Backup
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={handleExport}>
+                  <Download className="mr-2 h-3.5 w-3.5" />
+                  Export chats (.json)
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Restore
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => triggerImport("merge")}>
+                  <Upload className="mr-2 h-3.5 w-3.5" />
+                  Import & merge
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => triggerImport("replace")}
+                  className="text-rose-300 focus:text-rose-200"
+                >
+                  <Upload className="mr-2 h-3.5 w-3.5" />
+                  Import & replace all
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <button
               onClick={() => setCollapsed(true)}
               title="Hide chat history"
@@ -114,6 +148,13 @@ export function ChatHistorySidebar() {
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={handleFile}
+            />
           </div>
         </div>
         <div className="relative mt-2">
