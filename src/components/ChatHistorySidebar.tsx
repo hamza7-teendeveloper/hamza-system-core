@@ -1,17 +1,61 @@
-import { useState, useMemo } from "react";
-import { Search, Plus, MessageSquare, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useState, useMemo, useRef } from "react";
+import { Search, Plus, MessageSquare, PanelLeftClose, PanelLeftOpen, Download, Upload, MoreHorizontal } from "lucide-react";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { ChatHistoryItem } from "./ChatHistoryItem";
 import { groupChats, filterChats } from "@/lib/chatUtils";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 
 export function ChatHistorySidebar() {
   const chats = useChatHistoryStore((s) => s.chats);
   const searchQuery = useChatHistoryStore((s) => s.searchQuery);
   const setSearchQuery = useChatHistoryStore((s) => s.setSearchQuery);
   const createChat = useChatHistoryStore((s) => s.createChat);
+  const exportChats = useChatHistoryStore((s) => s.exportChats);
+  const importChatsFromText = useChatHistoryStore((s) => s.importChatsFromText);
 
   const [collapsed, setCollapsed] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pendingModeRef = useRef<"merge" | "replace">("merge");
+
+  const triggerImport = (mode: "merge" | "replace") => {
+    pendingModeRef.current = mode;
+    fileRef.current?.click();
+  };
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importChatsFromText(text, pendingModeRef.current);
+      toast.success(
+        res.mode === "replace"
+          ? `Replaced history with ${res.imported} chat${res.imported === 1 ? "" : "s"}`
+          : `Imported ${res.imported} new, skipped ${res.skipped}`,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to import backup");
+    }
+  };
+
+  const handleExport = () => {
+    if (chats.length === 0) {
+      toast.error("No chats to export yet");
+      return;
+    }
+    exportChats();
+    toast.success(`Exported ${chats.length} chat${chats.length === 1 ? "" : "s"}`);
+  };
 
   const groups = useMemo(
     () => groupChats(filterChats(chats, searchQuery)),
@@ -63,6 +107,40 @@ export function ChatHistorySidebar() {
             >
               <Plus className="h-4 w-4" />
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  title="Backup & restore"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Backup
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={handleExport}>
+                  <Download className="mr-2 h-3.5 w-3.5" />
+                  Export chats (.json)
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Restore
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => triggerImport("merge")}>
+                  <Upload className="mr-2 h-3.5 w-3.5" />
+                  Import & merge
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => triggerImport("replace")}
+                  className="text-rose-300 focus:text-rose-200"
+                >
+                  <Upload className="mr-2 h-3.5 w-3.5" />
+                  Import & replace all
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <button
               onClick={() => setCollapsed(true)}
               title="Hide chat history"
@@ -70,6 +148,13 @@ export function ChatHistorySidebar() {
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={handleFile}
+            />
           </div>
         </div>
         <div className="relative mt-2">
