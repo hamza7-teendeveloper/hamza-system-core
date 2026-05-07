@@ -2,7 +2,13 @@ import { create } from "zustand";
 import {
   loadPersisted,
   savePersisted,
+  buildBackup,
+  downloadBackup,
+  parseBackup,
+  mergeChats,
   SCHEMA_VERSION,
+  type ImportMode,
+  type ImportResult,
 } from "@/lib/chatPersistence";
 import {
   computeChatMeta,
@@ -61,6 +67,8 @@ type Actions = {
   updateChatModel: (id: string, model: string) => void;
   setScrollPosition: (id: string, top: number) => void;
   computeChatMeta: (id: string) => ChatMeta | null;
+  exportChats: () => void;
+  importChatsFromText: (text: string, mode?: ImportMode) => ImportResult;
 };
 
 const newId = () =>
