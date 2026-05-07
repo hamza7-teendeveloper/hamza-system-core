@@ -144,7 +144,7 @@ export function ChatInterface() {
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div key={activeChatId ?? "empty"} className="space-y-6 animate-in fade-in duration-200">
               {messages.map((m, i) => (
                 <div
                   key={i}
