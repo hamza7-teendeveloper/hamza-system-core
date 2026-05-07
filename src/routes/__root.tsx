@@ -12,6 +12,7 @@ import appCss from "../styles.css?url";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { Sparkles } from "lucide-react";
 
 function NotFoundComponent() {
