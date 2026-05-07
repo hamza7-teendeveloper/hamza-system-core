@@ -240,6 +240,32 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
       set((s) => ({ metaCache: { ...s.metaCache, [id]: meta } }));
       return meta;
     },
+
+    exportChats: () => {
+      const { chats, activeChatId } = get();
+      downloadBackup(buildBackup(chats, activeChatId));
+    },
+
+    importChatsFromText: (text, mode = "merge") => {
+      const backup = parseBackup(text);
+      const incoming = backup.chats;
+      let result: ImportResult;
+      if (mode === "replace") {
+        set({
+          chats: incoming,
+          activeChatId: backup.activeChatId ?? incoming[0]?.id ?? null,
+          metaCache: {},
+          scrollPositions: {},
+        });
+        result = { imported: incoming.length, skipped: 0, total: incoming.length, mode };
+      } else {
+        const { chats, imported, skipped } = mergeChats(get().chats, incoming);
+        set({ chats, metaCache: {} });
+        result = { imported, skipped, total: incoming.length, mode };
+      }
+      persistAfter();
+      return result;
+    },
   };
 });
 
