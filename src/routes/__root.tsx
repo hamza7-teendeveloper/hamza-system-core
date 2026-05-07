@@ -11,6 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
 import { Sparkles } from "lucide-react";
 
 function NotFoundComponent() {
@@ -102,6 +103,7 @@ function RootComponent() {
       <SidebarProvider>
         <div className="flex min-h-screen w-full">
           <AppSidebar />
+          <ChatHistorySidebar />
           <div className="flex min-h-screen flex-1 flex-col">
             <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border/60 bg-background/40 px-3 backdrop-blur-xl">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground" />

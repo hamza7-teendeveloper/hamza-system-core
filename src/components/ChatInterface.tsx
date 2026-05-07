@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, Paperclip, Sparkles, Mic, Globe, Code2, Image as ImageIcon, Brain } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type Msg = { role: "user" | "assistant"; content: string; model?: string };
+import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 
 const SUGGESTIONS = [
   { icon: Code2, label: "Refactor this React component", color: "text-violet-300" },
@@ -14,34 +13,50 @@ const SUGGESTIONS = [
 const MODELS = ["GPT-5.4", "Gemini 3 Pro", "Claude Opus", "Hamza-X"];
 
 export function ChatInterface() {
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const activeChatId = useChatHistoryStore((s) => s.activeChatId);
+  const chats = useChatHistoryStore((s) => s.chats);
+  const createChat = useChatHistoryStore((s) => s.createChat);
+  const appendMessage = useChatHistoryStore((s) => s.appendMessage);
+  const updateChatModel = useChatHistoryStore((s) => s.updateChatModel);
+
+  const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
+  const messages = activeChat?.messages ?? [];
+  const model = activeChat?.model ?? MODELS[0];
+
   const [input, setInput] = useState("");
-  const [model, setModel] = useState(MODELS[0]);
   const [thinking, setThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [messages.length, thinking, activeChatId]);
+
+  const setModel = (m: string) => {
+    if (activeChat) updateChatModel(activeChat.id, m);
+  };
 
   const send = (text: string) => {
     const value = text.trim();
     if (!value) return;
-    setMessages((m) => [...m, { role: "user", content: value }]);
+
+    let chatId = activeChatId;
+    let activeModel = model;
+    if (!chatId) {
+      chatId = createChat({ model: activeModel });
+    }
+
+    appendMessage(chatId, { role: "user", content: value });
     setInput("");
     setThinking(true);
     setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          model,
-          content:
-            "This is a preview of HAMZA.SYS v5 — a unified AI workspace. Connect a backend later to stream real responses from your favorite models. For now, your message has been received and routed through the **" +
-            model +
-            "** assistant.",
-        },
-      ]);
+      appendMessage(chatId!, {
+        role: "assistant",
+        model: activeModel,
+        content:
+          "This is a preview of HAMZA.SYS v5 — a unified AI workspace. Connect a backend later to stream real responses from your favorite models. For now, your message has been received and routed through the **" +
+          activeModel +
+          "** assistant.",
+      });
       setThinking(false);
     }, 900);
   };
