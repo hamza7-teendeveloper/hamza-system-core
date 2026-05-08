@@ -24,6 +24,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { AISelector } from "./AISelector";
+import { UsageCounter } from "./UsageCounter";
 
 const main = [
   { title: "Chat", url: "/", icon: MessageSquare },
@@ -86,6 +88,13 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
+          <SidebarGroupLabel>AI Models</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <AISelector />
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
           <SidebarGroupLabel>Assistants</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -123,18 +132,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
-        <div className="glass rounded-xl p-3 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Pro Plan</span>
-            <span className="text-[10px] font-mono text-primary">68%</span>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-            <div className="h-full w-[68%] rounded-full bg-[var(--gradient-primary)]" />
-          </div>
-          <p className="mt-2 text-[10px] text-muted-foreground">
-            6,832 / 10,000 credits used
-          </p>
-        </div>
+        <UsageCounter />
         <div className="flex items-center gap-2 px-1 py-1">
           <div className="h-8 w-8 shrink-0 rounded-full bg-[var(--gradient-primary)] flex items-center justify-center text-xs font-bold text-primary-foreground">
             H
