@@ -1,7 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Paperclip, Sparkles, Mic, Globe, Code2, Image as ImageIcon, Brain } from "lucide-react";
+import { ArrowUp, Paperclip, Sparkles, Mic, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
+import { useUsageStore, remainingMessages } from "@/hooks/useUsageStore";
+import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
+import { AIAvatar } from "./AIAvatar";
+import { cn } from "@/lib/utils";
 
 const SUGGESTIONS = [
   { icon: Code2, label: "Refactor this React component", color: "text-violet-300" },
@@ -9,8 +14,6 @@ const SUGGESTIONS = [
   { icon: Brain, label: "Explain transformers in plain English", color: "text-cyan-300" },
   { icon: Globe, label: "Summarize the latest AI research", color: "text-emerald-300" },
 ];
-
-const MODELS = ["GPT-5.4", "Gemini 3 Pro", "Claude Opus", "Hamza-X"];
 
 export function ChatInterface() {
   const activeChatId = useChatHistoryStore((s) => s.activeChatId);
@@ -23,9 +26,16 @@ export function ChatInterface() {
   const setActiveModel = useChatHistoryStore((s) => s.setActiveModel);
   const setScrollPosition = useChatHistoryStore((s) => s.setScrollPosition);
 
+  const used = useUsageStore((s) => s.used);
+  const limit = useUsageStore((s) => s.limit);
+  const consume = useUsageStore((s) => s.consume);
+  const remaining = remainingMessages(used, limit);
+  const outOfQuota = remaining <= 0;
+
   const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
   const messages = activeChat?.messages ?? [];
-  const model = activeChat?.model ?? MODELS[0];
+  const provider = resolveProvider(activeChat?.model);
+  const locked = isLocked(provider);
 
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -33,7 +43,6 @@ export function ChatInterface() {
   const lastChatIdRef = useRef<string | null>(null);
   const justSwitchedRef = useRef(false);
 
-  // Restore scroll position on chat switch (no flicker), then auto-scroll on new content.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -48,7 +57,6 @@ export function ChatInterface() {
     justSwitchedRef.current = false;
   }, [activeChatId, messages.length, thinking, scrollPositions]);
 
-  // Persist scroll position as the user scrolls within an active chat.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || !activeChatId) return;
@@ -64,21 +72,20 @@ export function ChatInterface() {
     };
   }, [activeChatId, setScrollPosition]);
 
-  const setModel = (m: string) => {
-    if (activeChat) setActiveModel(activeChat.id, m);
+  const setModel = (modelTag: string) => {
+    if (activeChat) setActiveModel(activeChat.id, modelTag);
   };
 
   const send = (text: string) => {
     const value = text.trim();
-    if (!value) return;
+    if (!value || locked || outOfQuota) return;
 
     let chatId = activeChatId;
-    const activeModel = model;
-    if (!chatId) {
-      chatId = createChat({ model: activeModel });
-    }
+    const activeModel = provider.modelTag;
+    if (!chatId) chatId = createChat({ model: activeModel });
 
     appendMessage(chatId, { role: "user", content: value });
+    consume(1);
     setInput("");
     setThinking(true);
     setTimeout(() => {
@@ -86,9 +93,8 @@ export function ChatInterface() {
         role: "assistant",
         model: activeModel,
         content:
-          "This is a preview of HAMZA.SYS v5 — a unified AI workspace. Connect a backend later to stream real responses from your favorite models. For now, your message has been received and routed through the **" +
-          activeModel +
-          "** assistant.",
+          `Routed through **${provider.name} · ${provider.modelTag}** (${provider.vendor}).\n\n` +
+          `This is a frontend preview of HAMZA.SYS v5. Connect a backend to stream real responses — the provider registry in \`src/lib/aiProviders.ts\` already exposes the \`apiId\` for every model.`,
       });
       setThinking(false);
     }, 900);
@@ -109,21 +115,47 @@ export function ChatInterface() {
 
   return (
     <div className="flex h-full flex-col">
+      {/* Active model banner */}
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-background/40 px-3 py-2 backdrop-blur-xl sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <AIAvatar provider={provider} size="sm" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-xs font-semibold">{provider.name}</span>
+              <span className="rounded-md border border-border/70 bg-secondary/40 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+                {provider.modelTag}
+              </span>
+              {locked && (
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-amber-300">
+                  <Lock className="h-2.5 w-2.5" /> {provider.tier}
+                </span>
+              )}
+            </div>
+            <p className="truncate text-[10px] text-muted-foreground">{provider.description}</p>
+          </div>
+        </div>
+        {locked && (
+          <Link
+            to="/pricing"
+            className="hidden shrink-0 items-center gap-1 rounded-lg bg-[var(--gradient-primary)] px-2.5 py-1 text-[10px] font-medium text-primary-foreground hover:opacity-90 sm:inline-flex"
+          >
+            <Sparkles className="h-3 w-3" /> Upgrade
+          </Link>
+        )}
+      </div>
+
       {/* Messages / Empty state */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin">
         <div className="mx-auto w-full max-w-3xl px-4 py-8">
           {empty ? (
-            <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-              <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--gradient-primary)] glow animate-pulse-glow">
-                <Sparkles className="h-8 w-8 text-primary-foreground" />
-              </div>
-              <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            <div className="flex min-h-[55vh] flex-col items-center justify-center text-center">
+              <AIAvatar provider={provider} size="lg" pulse className="mb-5" />
+              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
                 <span className="text-gradient">How can I help</span>
                 <span className="text-foreground">, Hamza?</span>
               </h1>
               <p className="mt-3 max-w-md text-sm text-muted-foreground">
-                One workspace. Every AI assistant. Switch models on the fly, build with code,
-                images, voice, and documents.
+                One workspace. Every AI assistant. Switch models on the fly.
               </p>
 
               <div className="mt-10 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
@@ -131,7 +163,8 @@ export function ChatInterface() {
                   <button
                     key={s.label}
                     onClick={() => send(s.label)}
-                    className="glass group flex items-center gap-3 rounded-xl p-4 text-left transition-[transform,background] hover:-translate-y-0.5 hover:bg-white/[0.06]"
+                    disabled={locked || outOfQuota}
+                    className="glass group flex items-center gap-3 rounded-xl p-4 text-left transition-[transform,background] hover:-translate-y-0.5 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary/60">
                       <s.icon className={`h-4 w-4 ${s.color}`} />
@@ -145,41 +178,44 @@ export function ChatInterface() {
             </div>
           ) : (
             <div key={activeChatId ?? "empty"} className="space-y-6 animate-in fade-in duration-200">
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`flex gap-4 ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  {m.role === "assistant" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--gradient-primary)]">
-                      <Sparkles className="h-4 w-4 text-primary-foreground" />
-                    </div>
-                  )}
+              {messages.map((m, i) => {
+                const msgProvider = m.role === "assistant" ? resolveProvider(m.model) : provider;
+                return (
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      m.role === "user"
-                        ? "bg-[var(--gradient-primary)] text-primary-foreground"
-                        : "glass text-foreground/95"
-                    }`}
+                    key={i}
+                    className={cn("flex gap-3 animate-in fade-in slide-in-from-bottom-1 duration-300", m.role === "user" ? "justify-end" : "justify-start")}
                   >
-                    {m.model && (
-                      <div className="mb-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                        {m.model}
-                      </div>
-                    )}
-                    <p className="whitespace-pre-wrap">{m.content}</p>
+                    {m.role === "assistant" && <AIAvatar provider={msgProvider} size="sm" />}
+                    <div
+                      className={cn(
+                        "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                        m.role === "user"
+                          ? "bg-[var(--gradient-primary)] text-primary-foreground shadow-[var(--shadow-glow)]"
+                          : "glass text-foreground/95",
+                      )}
+                    >
+                      {m.role === "assistant" && (
+                        <div className="mb-1 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                          <span className="text-foreground/80">{msgProvider.name}</span>
+                          <span>·</span>
+                          <span>{msgProvider.modelTag}</span>
+                        </div>
+                      )}
+                      <p className="whitespace-pre-wrap">{m.content}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               {thinking && (
-                <div className="flex gap-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--gradient-primary)]">
-                    <Sparkles className="h-4 w-4 text-primary-foreground animate-pulse" />
-                  </div>
+                <div className="flex gap-3 animate-in fade-in duration-200">
+                  <AIAvatar provider={provider} size="sm" pulse />
                   <div className="glass flex items-center gap-1.5 rounded-2xl px-4 py-3">
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
+                    <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">
+                      {provider.name} is thinking…
+                    </span>
                   </div>
                 </div>
               )}
@@ -190,7 +226,32 @@ export function ChatInterface() {
 
       {/* Composer */}
       <div className="border-t border-border/60 bg-background/40 backdrop-blur-xl">
-        <div className="mx-auto w-full max-w-3xl p-4">
+        <div className="mx-auto w-full max-w-3xl p-3 sm:p-4">
+          {locked && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+              <span className="flex items-center gap-1.5">
+                <Lock className="h-3.5 w-3.5" /> {provider.name} is a {provider.tier} model.
+              </span>
+              <Link
+                to="/pricing"
+                className="rounded-md bg-amber-300/90 px-2 py-1 text-[10px] font-semibold text-background hover:bg-amber-200"
+              >
+                Upgrade
+              </Link>
+            </div>
+          )}
+          {outOfQuota && !locked && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+              <span>You've used all {limit} daily messages.</span>
+              <Link
+                to="/pricing"
+                className="rounded-md bg-rose-300/90 px-2 py-1 text-[10px] font-semibold text-background hover:bg-rose-200"
+              >
+                Upgrade
+              </Link>
+            </div>
+          )}
+
           <div className="glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)]">
             <textarea
               value={input}
@@ -201,9 +262,14 @@ export function ChatInterface() {
                   send(input);
                 }
               }}
-              placeholder="Ask anything, or paste code, an image, or a doc…"
+              placeholder={
+                locked ? `${provider.name} requires an upgrade…`
+                : outOfQuota ? "Daily limit reached — upgrade to continue."
+                : `Message ${provider.name}…`
+              }
+              disabled={locked || outOfQuota}
               rows={1}
-              className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-60"
               style={{ minHeight: 44, maxHeight: 200 }}
             />
             <div className="flex items-center justify-between gap-2 px-1 pt-1">
@@ -215,25 +281,30 @@ export function ChatInterface() {
                   <Mic className="h-4 w-4" />
                 </Button>
                 <select
-                  value={model}
+                  value={provider.modelTag}
                   onChange={(e) => setModel(e.target.value)}
                   className="h-8 rounded-lg border border-border bg-secondary/40 px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
-                  {MODELS.map((m) => (
-                    <option key={m} value={m} className="bg-popover">
-                      {m}
+                  {AI_PROVIDERS.map((p) => (
+                    <option key={p.id} value={p.modelTag} className="bg-popover">
+                      {p.name} · {p.modelTag}{isLocked(p) ? " 🔒" : ""}
                     </option>
                   ))}
                 </select>
               </div>
-              <Button
-                onClick={() => send(input)}
-                disabled={!input.trim()}
-                size="icon"
-                className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
-              >
-                <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
-              </Button>
+              <div className="flex items-center gap-2">
+                <span className="hidden text-[10px] font-mono text-muted-foreground sm:inline">
+                  {remaining}/{limit} left today
+                </span>
+                <Button
+                  onClick={() => send(input)}
+                  disabled={!input.trim() || locked || outOfQuota}
+                  size="icon"
+                  className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                >
+                  <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+                </Button>
+              </div>
             </div>
           </div>
           <p className="mt-2 text-center text-[10px] text-muted-foreground">
