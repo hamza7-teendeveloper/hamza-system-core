@@ -16,6 +16,12 @@ import {
   ASSISTANT_DEFAULT_MODEL,
   type ChatMeta,
 } from "@/lib/chatMetaEngine";
+import {
+  fetchUserChats,
+  upsertChat,
+  insertMessage,
+  deleteChatRow,
+} from "@/lib/cloudSync";
 
 export type AssistantType = "code" | "vision" | "docs" | "voice" | "general";
 
@@ -32,7 +38,6 @@ export type Chat = {
   id: string;
   title: string;
   model: string;
-  /** Legacy display label (e.g. "Code Architect"). Kept for UI badges. */
   assistant?: string;
   assistantType: AssistantType;
   pinned: boolean;
@@ -50,10 +55,14 @@ type State = {
   hydrated: boolean;
   hydrationError: string | null;
   metaCache: Record<string, ChatMeta>;
+  cloudUserId: string | null;
+  syncing: boolean;
 };
 
 type Actions = {
   hydrateFromStorage: () => void;
+  syncFromCloud: (userId: string) => Promise<void>;
+  clearForLogout: () => void;
   createChat: (init?: Partial<Pick<Chat, "title" | "model" | "assistant" | "assistantType" | "systemContext">>) => string;
   deleteChat: (id: string) => void;
   renameChat: (id: string, title: string) => void;
@@ -63,7 +72,6 @@ type Actions = {
   appendMessage: (id: string, msg: Omit<ChatMessage, "timestamp"> & { timestamp?: number }) => void;
   updateMessages: (id: string, messages: ChatMessage[]) => void;
   setActiveModel: (id: string, model: string) => void;
-  /** Back-compat alias used by older components. */
   updateChatModel: (id: string, model: string) => void;
   setScrollPosition: (id: string, top: number) => void;
   computeChatMeta: (id: string) => ChatMeta | null;
@@ -93,6 +101,7 @@ function scheduleSave(getState: () => State) {
 
 export const useChatHistoryStore = create<State & Actions>((set, get) => {
   const persistAfter = () => scheduleSave(get);
+  const cloudUser = () => get().cloudUserId;
 
   return {
     chats: [],
@@ -102,6 +111,8 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
     hydrated: false,
     hydrationError: null,
     metaCache: {},
+    cloudUserId: null,
+    syncing: false,
 
     hydrateFromStorage: () => {
       try {
@@ -117,6 +128,34 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
       } catch (err) {
         set({ hydrated: true, hydrationError: err instanceof Error ? err.message : String(err) });
       }
+    },
+
+    syncFromCloud: async (userId) => {
+      set({ syncing: true, cloudUserId: userId });
+      try {
+        const cloudChats = await fetchUserChats(userId);
+        set({
+          chats: cloudChats,
+          activeChatId: cloudChats[0]?.id ?? null,
+          metaCache: {},
+          hydrated: true,
+          syncing: false,
+        });
+        persistAfter();
+      } catch (err) {
+        console.warn("[chatStore] cloud sync failed", err);
+        set({ syncing: false, hydrationError: err instanceof Error ? err.message : String(err) });
+      }
+    },
+
+    clearForLogout: () => {
+      set({
+        chats: [],
+        activeChatId: null,
+        cloudUserId: null,
+        metaCache: {},
+        scrollPositions: {},
+      });
     },
 
     createChat: (init) => {
@@ -137,6 +176,8 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
       };
       set((s) => ({ chats: [chat, ...s.chats], activeChatId: id }));
       persistAfter();
+      const uid = cloudUser();
+      if (uid) void upsertChat(uid, chat);
       return id;
     },
 
@@ -152,6 +193,7 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
         };
       });
       persistAfter();
+      if (cloudUser()) void deleteChatRow(id);
     },
 
     renameChat: (id, title) => {
@@ -161,6 +203,9 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
         ),
       }));
       persistAfter();
+      const uid = cloudUser();
+      const chat = get().chats.find((c) => c.id === id);
+      if (uid && chat) void upsertChat(uid, chat);
     },
 
     pinChat: (id) => {
@@ -168,6 +213,9 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
         chats: s.chats.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c)),
       }));
       persistAfter();
+      const uid = cloudUser();
+      const chat = get().chats.find((c) => c.id === id);
+      if (uid && chat) void upsertChat(uid, chat);
     },
 
     setActiveChat: (id) => {
@@ -179,6 +227,8 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
 
     appendMessage: (id, msg) => {
       const timestamp = msg.timestamp ?? Date.now();
+      let updatedChat: Chat | undefined;
+      let appendedMsg: ChatMessage | undefined;
       set((s) => {
         const { [id]: _drop, ...meta } = s.metaCache;
         return {
@@ -196,12 +246,19 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
                 ? renameChatFromContent(msg.content)
                 : c.title;
             const model = msg.role === "assistant" && msg.model ? msg.model : c.model;
-            return { ...c, messages, title, model, updatedAt: timestamp };
+            updatedChat = { ...c, messages, title, model, updatedAt: timestamp };
+            appendedMsg = message;
+            return updatedChat;
           }),
           metaCache: meta,
         };
       });
       persistAfter();
+      const uid = cloudUser();
+      if (uid && updatedChat && appendedMsg) {
+        void insertMessage(uid, id, appendedMsg);
+        void upsertChat(uid, updatedChat);
+      }
     },
 
     updateMessages: (id, messages) => {
@@ -222,6 +279,9 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
         chats: s.chats.map((c) => (c.id === id ? { ...c, model } : c)),
       }));
       persistAfter();
+      const uid = cloudUser();
+      const chat = get().chats.find((c) => c.id === id);
+      if (uid && chat) void upsertChat(uid, chat);
     },
 
     updateChatModel: (id, model) => get().setActiveModel(id, model),
@@ -269,7 +329,6 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
   };
 });
 
-// Auto-hydrate once on the client.
 if (typeof window !== "undefined") {
   queueMicrotask(() => {
     const s = useChatHistoryStore.getState();

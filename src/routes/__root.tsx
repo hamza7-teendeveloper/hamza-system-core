@@ -13,6 +13,8 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthGate } from "@/components/AuthGate";
+import { UserMenu } from "@/components/UserMenu";
 import { Sparkles } from "lucide-react";
 
 function NotFoundComponent() {
@@ -101,33 +103,36 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SidebarProvider>
-        <div className="flex min-h-screen w-full">
-          <AppSidebar />
-          <ChatHistorySidebar />
-          <div className="flex min-h-screen flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border/60 bg-background/40 px-3 backdrop-blur-xl">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-              <div className="h-4 w-px bg-border" />
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Sparkles className="h-3 w-3 text-primary" />
-                <span className="font-mono">HAMZA.SYS</span>
-                <span>/</span>
-                <span className="text-foreground">workspace</span>
-              </div>
-              <div className="ml-auto flex items-center gap-2">
-                <span className="hidden items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[10px] font-mono text-muted-foreground sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  All systems operational
-                </span>
-              </div>
-            </header>
-            <main className="flex-1">
-              <Outlet />
-            </main>
+      <AuthGate>
+        <SidebarProvider>
+          <div className="flex min-h-screen w-full">
+            <AppSidebar />
+            <ChatHistorySidebar />
+            <div className="flex min-h-screen flex-1 flex-col">
+              <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border/60 bg-background/40 px-3 backdrop-blur-xl">
+                <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+                <div className="h-4 w-px bg-border" />
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Sparkles className="h-3 w-3 text-primary" />
+                  <span className="font-mono">HAMZA.SYS</span>
+                  <span>/</span>
+                  <span className="text-foreground">workspace</span>
+                </div>
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="hidden items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[10px] font-mono text-muted-foreground sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    All systems operational
+                  </span>
+                  <UserMenu />
+                </div>
+              </header>
+              <main className="flex-1">
+                <Outlet />
+              </main>
+            </div>
           </div>
-        </div>
-      </SidebarProvider>
+        </SidebarProvider>
+      </AuthGate>
       <Toaster />
     </QueryClientProvider>
   );
