@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { useUsageStore, remainingMessages } from "@/hooks/useUsageStore";
+import { useAuth } from "@/hooks/useAuth";
 import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
 import { AIAvatar } from "./AIAvatar";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function ChatInterface() {
   const used = useUsageStore((s) => s.used);
   const limit = useUsageStore((s) => s.limit);
   const consume = useUsageStore((s) => s.consume);
+  const userId = useAuth((s) => s.user?.id ?? null);
   const remaining = remainingMessages(used, limit);
   const outOfQuota = remaining <= 0;
 
@@ -85,7 +87,7 @@ export function ChatInterface() {
     if (!chatId) chatId = createChat({ model: activeModel });
 
     appendMessage(chatId, { role: "user", content: value });
-    consume(1);
+    consume(userId, chatId, activeModel, provider.category);
     setInput("");
     setThinking(true);
     setTimeout(() => {
