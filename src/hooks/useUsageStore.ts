@@ -1,37 +1,46 @@
 import { create } from "zustand";
+import { fetchTodayUsage, fetchSubscription, logUsage } from "@/lib/cloudSync";
 
-// Mock daily usage tracker. Replace with backend-driven values later.
-const DAILY_LIMIT = 50;
+const DEFAULT_LIMIT = 50;
 
 type State = {
   used: number;
   limit: number;
-  resetAt: number;
+  plan: string;
+  loaded: boolean;
 };
 
 type Actions = {
-  consume: (n?: number) => void;
-  reset: () => void;
-};
-
-const todayMidnight = () => {
-  const d = new Date();
-  d.setHours(24, 0, 0, 0);
-  return d.getTime();
+  loadForUser: (userId: string) => Promise<void>;
+  resetForGuest: () => void;
+  consume: (userId: string | null, chatId: string | null, model: string, assistantType: string) => void;
 };
 
 export const useUsageStore = create<State & Actions>((set, get) => ({
-  used: 12,
-  limit: DAILY_LIMIT,
-  resetAt: todayMidnight(),
-  consume: (n = 1) => {
-    if (Date.now() > get().resetAt) {
-      set({ used: n, resetAt: todayMidnight() });
-      return;
-    }
-    set((s) => ({ used: Math.min(s.limit, s.used + n) }));
+  used: 0,
+  limit: DEFAULT_LIMIT,
+  plan: "free",
+  loaded: false,
+
+  loadForUser: async (userId) => {
+    const [count, sub] = await Promise.all([
+      fetchTodayUsage(userId),
+      fetchSubscription(userId),
+    ]);
+    set({
+      used: count,
+      limit: sub?.daily_limit ?? DEFAULT_LIMIT,
+      plan: sub?.plan ?? "free",
+      loaded: true,
+    });
   },
-  reset: () => set({ used: 0, resetAt: todayMidnight() }),
+
+  resetForGuest: () => set({ used: 0, limit: DEFAULT_LIMIT, plan: "free", loaded: false }),
+
+  consume: (userId, chatId, model, assistantType) => {
+    set((s) => ({ used: Math.min(s.limit, s.used + 1) }));
+    if (userId) void logUsage(userId, chatId, model, assistantType);
+  },
 }));
 
 export const remainingMessages = (used: number, limit: number) =>
