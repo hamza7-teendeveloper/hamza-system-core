@@ -14,13 +14,246 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_providers: {
+        Row: {
+          accent_from: string | null
+          accent_to: string | null
+          category: string
+          created_at: string
+          description: string | null
+          featured: boolean
+          id: string
+          mark: string | null
+          model_tag: string | null
+          name: string
+          tier: string
+          vendor: string | null
+        }
+        Insert: {
+          accent_from?: string | null
+          accent_to?: string | null
+          category: string
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          id: string
+          mark?: string | null
+          model_tag?: string | null
+          name: string
+          tier?: string
+          vendor?: string | null
+        }
+        Update: {
+          accent_from?: string | null
+          accent_to?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          id?: string
+          mark?: string | null
+          model_tag?: string | null
+          name?: string
+          tier?: string
+          vendor?: string | null
+        }
+        Relationships: []
+      }
+      chats: {
+        Row: {
+          assistant_type: string
+          created_at: string
+          id: string
+          model: string
+          pinned: boolean
+          provider_id: string | null
+          system_context: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assistant_type?: string
+          created_at?: string
+          id?: string
+          model?: string
+          pinned?: boolean
+          provider_id?: string | null
+          system_context?: string | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assistant_type?: string
+          created_at?: string
+          id?: string
+          model?: string
+          pinned?: boolean
+          provider_id?: string | null
+          system_context?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chats_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "ai_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          assistant_type: string | null
+          chat_id: string
+          content: string
+          created_at: string
+          id: string
+          model: string | null
+          role: string
+          system_context: string | null
+          user_id: string
+        }
+        Insert: {
+          assistant_type?: string | null
+          chat_id: string
+          content: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          role: string
+          system_context?: string | null
+          user_id: string
+        }
+        Update: {
+          assistant_type?: string | null
+          chat_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          role?: string
+          system_context?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          daily_limit: number
+          id: string
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          daily_limit?: number
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          daily_limit?: number
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      usage_logs: {
+        Row: {
+          assistant_type: string | null
+          chat_id: string | null
+          created_at: string
+          id: string
+          message_count: number
+          model: string | null
+          user_id: string
+        }
+        Insert: {
+          assistant_type?: string | null
+          chat_id?: string | null
+          created_at?: string
+          id?: string
+          message_count?: number
+          model?: string | null
+          user_id: string
+        }
+        Update: {
+          assistant_type?: string | null
+          chat_id?: string | null
+          created_at?: string
+          id?: string
+          message_count?: number
+          model?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_logs_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_today_usage: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
