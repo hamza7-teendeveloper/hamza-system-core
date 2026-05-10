@@ -81,7 +81,7 @@ export function AuthScreen() {
           </Field>
           <Field icon={Lock} label="Password">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={6}
               value={password}
@@ -89,6 +89,14 @@ export function AuthScreen() {
               placeholder="••••••••"
               className="w-full bg-transparent text-sm focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </Field>
 
           <Button
