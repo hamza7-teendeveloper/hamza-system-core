@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
 import { AIAvatar } from "./AIAvatar";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const SUGGESTIONS = [
   { icon: Code2, label: "Refactor this React component", color: "text-violet-300" },
