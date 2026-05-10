@@ -268,7 +268,23 @@ export function ChatInterface() {
                   </div>
                 );
               })}
-              {thinking && (
+              {streaming && (
+                <div className="flex gap-3 animate-in fade-in duration-200">
+                  <AIAvatar provider={provider} size="sm" />
+                  <div className="glass max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed text-foreground/95">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                      <span className="text-foreground/80">{provider.name}</span>
+                      <span>·</span>
+                      <span>{provider.modelTag}</span>
+                    </div>
+                    <p className="whitespace-pre-wrap">
+                      {streaming}
+                      <span className="ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 animate-pulse bg-primary/80" />
+                    </p>
+                  </div>
+                </div>
+              )}
+              {thinking && !streaming && (
                 <div className="flex gap-3 animate-in fade-in duration-200">
                   <AIAvatar provider={provider} size="sm" pulse />
                   <div className="glass flex items-center gap-1.5 rounded-2xl px-4 py-3">
