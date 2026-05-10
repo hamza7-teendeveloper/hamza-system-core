@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
 import { AIAvatar } from "./AIAvatar";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const SUGGESTIONS = [
   { icon: Code2, label: "Refactor this React component", color: "text-violet-300" },
@@ -41,9 +43,11 @@ export function ChatInterface() {
 
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [streaming, setStreaming] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastChatIdRef = useRef<string | null>(null);
   const justSwitchedRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -57,7 +61,7 @@ export function ChatInterface() {
     }
     el.scrollTo({ top: el.scrollHeight, behavior: justSwitchedRef.current ? "auto" : "smooth" });
     justSwitchedRef.current = false;
-  }, [activeChatId, messages.length, thinking, scrollPositions]);
+  }, [activeChatId, messages.length, thinking, streaming, scrollPositions]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -78,28 +82,84 @@ export function ChatInterface() {
     if (activeChat) setActiveModel(activeChat.id, modelTag);
   };
 
-  const send = (text: string) => {
+  const streamClaude = async (chatId: string, history: { role: "user" | "assistant"; content: string }[], modelTag: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) throw new Error("Not signed in");
+
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+
+    const res = await fetch("/api/claude", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messages: history, chatId }),
+      signal: ctrl.signal,
+    });
+
+    if (!res.ok || !res.body) {
+      const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+      throw new Error(err.error ?? `HTTP ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let acc = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      acc += decoder.decode(value, { stream: true });
+      setStreaming(acc);
+    }
+    appendMessage(chatId, { role: "assistant", model: modelTag, content: acc || "(empty response)" });
+    setStreaming("");
+  };
+
+  const send = async (text: string) => {
     const value = text.trim();
-    if (!value || locked || outOfQuota) return;
+    if (!value || locked || outOfQuota || thinking) return;
 
     let chatId = activeChatId;
     const activeModel = provider.modelTag;
     if (!chatId) chatId = createChat({ model: activeModel });
 
+    const history = [...(chats.find((c) => c.id === chatId)?.messages ?? []), { role: "user" as const, content: value }]
+      .map((m) => ({ role: m.role, content: m.content }));
+
     appendMessage(chatId, { role: "user", content: value });
-    consume(userId, chatId, activeModel, provider.category);
     setInput("");
     setThinking(true);
-    setTimeout(() => {
-      appendMessage(chatId!, {
-        role: "assistant",
-        model: activeModel,
-        content:
-          `Routed through **${provider.name} · ${provider.modelTag}** (${provider.vendor}).\n\n` +
-          `This is a frontend preview of HAMZA.SYS v5. Connect a backend to stream real responses — the provider registry in \`src/lib/aiProviders.ts\` already exposes the \`apiId\` for every model.`,
-      });
+
+    const isClaude = provider.vendor.toLowerCase() === "anthropic";
+
+    try {
+      if (isClaude) {
+        await streamClaude(chatId, history, activeModel);
+        consume(userId, chatId, activeModel, provider.category);
+      } else {
+        await new Promise((r) => setTimeout(r, 700));
+        appendMessage(chatId, {
+          role: "assistant",
+          model: activeModel,
+          content:
+            `Routed through **${provider.name} · ${provider.modelTag}** (${provider.vendor}).\n\n` +
+            `Only Claude is wired to a live API right now — other providers will return real responses as they're connected.`,
+        });
+        consume(userId, chatId, activeModel, provider.category);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Request failed";
+      if (msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("limit")) {
+        toast.error("Daily limit reached — upgrade to continue.");
+      } else if (!msg.includes("aborted")) {
+        toast.error(msg);
+        appendMessage(chatId, { role: "assistant", model: activeModel, content: `⚠️ ${msg}` });
+      }
+      setStreaming("");
+    } finally {
       setThinking(false);
-    }, 900);
+    }
   };
 
   const empty = messages.length === 0;
@@ -208,7 +268,23 @@ export function ChatInterface() {
                   </div>
                 );
               })}
-              {thinking && (
+              {streaming && (
+                <div className="flex gap-3 animate-in fade-in duration-200">
+                  <AIAvatar provider={provider} size="sm" />
+                  <div className="glass max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed text-foreground/95">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                      <span className="text-foreground/80">{provider.name}</span>
+                      <span>·</span>
+                      <span>{provider.modelTag}</span>
+                    </div>
+                    <p className="whitespace-pre-wrap">
+                      {streaming}
+                      <span className="ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 animate-pulse bg-primary/80" />
+                    </p>
+                  </div>
+                </div>
+              )}
+              {thinking && !streaming && (
                 <div className="flex gap-3 animate-in fade-in duration-200">
                   <AIAvatar provider={provider} size="sm" pulse />
                   <div className="glass flex items-center gap-1.5 rounded-2xl px-4 py-3">

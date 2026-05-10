@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Sparkles, Mail, Lock, User as UserIcon, Loader2 } from "lucide-react";
+import { Sparkles, Mail, Lock, User as UserIcon, Loader2, Eye, EyeOff } from "lucide-react";
 import { signInWithPassword, signUpWithPassword } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ export function AuthScreen() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -80,7 +81,7 @@ export function AuthScreen() {
           </Field>
           <Field icon={Lock} label="Password">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={6}
               value={password}
@@ -88,6 +89,14 @@ export function AuthScreen() {
               placeholder="••••••••"
               className="w-full bg-transparent text-sm focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </Field>
 
           <Button
