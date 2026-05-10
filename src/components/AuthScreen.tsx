@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Sparkles, Mail, Lock, User as UserIcon, Loader2 } from "lucide-react";
+import { Sparkles, Mail, Lock, User as UserIcon, Loader2, Eye, EyeOff } from "lucide-react";
 import { signInWithPassword, signUpWithPassword } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
