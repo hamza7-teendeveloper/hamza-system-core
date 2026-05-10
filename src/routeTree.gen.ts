@@ -13,6 +13,7 @@ import { Route as UsageRouteImport } from './routes/usage'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AssistantsRouteImport } from './routes/assistants'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiClaudeRouteImport } from './routes/api/claude'
 
 const UsageRoute = UsageRouteImport.update({
   id: '/usage',
@@ -34,18 +35,25 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiClaudeRoute = ApiClaudeRouteImport.update({
+  id: '/api/claude',
+  path: '/api/claude',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistants': typeof AssistantsRoute
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
+  '/api/claude': typeof ApiClaudeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistants': typeof AssistantsRoute
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
+  '/api/claude': typeof ApiClaudeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/assistants': typeof AssistantsRoute
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
+  '/api/claude': typeof ApiClaudeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assistants' | '/pricing' | '/usage'
+  fullPaths: '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assistants' | '/pricing' | '/usage'
-  id: '__root__' | '/' | '/assistants' | '/pricing' | '/usage'
+  to: '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
+  id: '__root__' | '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   AssistantsRoute: typeof AssistantsRoute
   PricingRoute: typeof PricingRoute
   UsageRoute: typeof UsageRoute
+  ApiClaudeRoute: typeof ApiClaudeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/claude': {
+      id: '/api/claude'
+      path: '/api/claude'
+      fullPath: '/api/claude'
+      preLoaderRoute: typeof ApiClaudeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssistantsRoute: AssistantsRoute,
   PricingRoute: PricingRoute,
   UsageRoute: UsageRoute,
+  ApiClaudeRoute: ApiClaudeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
