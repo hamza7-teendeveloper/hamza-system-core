@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsageRouteImport } from './routes/usage'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as BillingRouteImport } from './routes/billing'
 import { Route as AssistantsRouteImport } from './routes/assistants'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BillingSuccessRouteImport } from './routes/billing.success'
+import { Route as BillingCancelRouteImport } from './routes/billing.cancel'
 import { Route as ApiClaudeRouteImport } from './routes/api/claude'
 
 const UsageRoute = UsageRouteImport.update({
@@ -25,6 +28,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantsRoute = AssistantsRouteImport.update({
   id: '/assistants',
   path: '/assistants',
@@ -35,6 +43,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BillingSuccessRoute = BillingSuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => BillingRoute,
+} as any)
+const BillingCancelRoute = BillingCancelRouteImport.update({
+  id: '/cancel',
+  path: '/cancel',
+  getParentRoute: () => BillingRoute,
+} as any)
 const ApiClaudeRoute = ApiClaudeRouteImport.update({
   id: '/api/claude',
   path: '/api/claude',
@@ -44,36 +62,71 @@ const ApiClaudeRoute = ApiClaudeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistants': typeof AssistantsRoute
+  '/billing': typeof BillingRouteWithChildren
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/billing/cancel': typeof BillingCancelRoute
+  '/billing/success': typeof BillingSuccessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistants': typeof AssistantsRoute
+  '/billing': typeof BillingRouteWithChildren
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/billing/cancel': typeof BillingCancelRoute
+  '/billing/success': typeof BillingSuccessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assistants': typeof AssistantsRoute
+  '/billing': typeof BillingRouteWithChildren
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/billing/cancel': typeof BillingCancelRoute
+  '/billing/success': typeof BillingSuccessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
+  fullPaths:
+    | '/'
+    | '/assistants'
+    | '/billing'
+    | '/pricing'
+    | '/usage'
+    | '/api/claude'
+    | '/billing/cancel'
+    | '/billing/success'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
-  id: '__root__' | '/' | '/assistants' | '/pricing' | '/usage' | '/api/claude'
+  to:
+    | '/'
+    | '/assistants'
+    | '/billing'
+    | '/pricing'
+    | '/usage'
+    | '/api/claude'
+    | '/billing/cancel'
+    | '/billing/success'
+  id:
+    | '__root__'
+    | '/'
+    | '/assistants'
+    | '/billing'
+    | '/pricing'
+    | '/usage'
+    | '/api/claude'
+    | '/billing/cancel'
+    | '/billing/success'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssistantsRoute: typeof AssistantsRoute
+  BillingRoute: typeof BillingRouteWithChildren
   PricingRoute: typeof PricingRoute
   UsageRoute: typeof UsageRoute
   ApiClaudeRoute: typeof ApiClaudeRoute
@@ -95,6 +148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistants': {
       id: '/assistants'
       path: '/assistants'
@@ -109,6 +169,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/billing/success': {
+      id: '/billing/success'
+      path: '/success'
+      fullPath: '/billing/success'
+      preLoaderRoute: typeof BillingSuccessRouteImport
+      parentRoute: typeof BillingRoute
+    }
+    '/billing/cancel': {
+      id: '/billing/cancel'
+      path: '/cancel'
+      fullPath: '/billing/cancel'
+      preLoaderRoute: typeof BillingCancelRouteImport
+      parentRoute: typeof BillingRoute
+    }
     '/api/claude': {
       id: '/api/claude'
       path: '/api/claude'
@@ -119,9 +193,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BillingRouteChildren {
+  BillingCancelRoute: typeof BillingCancelRoute
+  BillingSuccessRoute: typeof BillingSuccessRoute
+}
+
+const BillingRouteChildren: BillingRouteChildren = {
+  BillingCancelRoute: BillingCancelRoute,
+  BillingSuccessRoute: BillingSuccessRoute,
+}
+
+const BillingRouteWithChildren =
+  BillingRoute._addFileChildren(BillingRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssistantsRoute: AssistantsRoute,
+  BillingRoute: BillingRouteWithChildren,
   PricingRoute: PricingRoute,
   UsageRoute: UsageRoute,
   ApiClaudeRoute: ApiClaudeRoute,
@@ -129,3 +217,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
