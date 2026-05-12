@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/claude")({
         // Atomic quota check + log (race-condition safe, server-side enforced)
         const { data: quotaRes, error: quotaErr } = await supabase.rpc("consume_quota", {
           _model: ANTHROPIC_MODEL,
-          _chat_id: body.chatId ?? null,
+          _chat_id: body.chatId ?? undefined,
           _assistant_type: "general",
         });
         if (quotaErr) return json({ error: quotaErr.message }, 500);

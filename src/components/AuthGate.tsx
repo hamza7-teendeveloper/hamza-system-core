@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useAuth, bootstrapAuth } from "@/hooks/useAuth";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { useUsageStore } from "@/hooks/useUsageStore";
+import { useBilling } from "@/hooks/useBilling";
 import { AuthScreen } from "./AuthScreen";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
@@ -11,20 +12,22 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const clearForLogout = useChatHistoryStore((s) => s.clearForLogout);
   const loadUsage = useUsageStore((s) => s.loadForUser);
   const resetUsage = useUsageStore((s) => s.resetForGuest);
+  const refreshBilling = useBilling((s) => s.refresh);
+  const resetBilling = useBilling((s) => s.reset);
 
-  useEffect(() => {
-    bootstrapAuth();
-  }, []);
+  useEffect(() => { bootstrapAuth(); }, []);
 
   useEffect(() => {
     if (!user) {
       clearForLogout();
       resetUsage();
+      resetBilling();
       return;
     }
     void syncFromCloud(user.id);
     void loadUsage(user.id);
-  }, [user, syncFromCloud, clearForLogout, loadUsage, resetUsage]);
+    void refreshBilling();
+  }, [user, syncFromCloud, clearForLogout, loadUsage, resetUsage, refreshBilling, resetBilling]);
 
   if (!hydrated) {
     return (
