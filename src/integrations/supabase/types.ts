@@ -106,6 +106,33 @@ export type Database = {
           },
         ]
       }
+      feature_access: {
+        Row: {
+          daily_limit: number
+          display_name: string
+          features: string[]
+          monthly_price_cents: number
+          plan: string
+          updated_at: string
+        }
+        Insert: {
+          daily_limit: number
+          display_name: string
+          features?: string[]
+          monthly_price_cents?: number
+          plan: string
+          updated_at?: string
+        }
+        Update: {
+          daily_limit?: number
+          display_name?: string
+          features?: string[]
+          monthly_price_cents?: number
+          plan?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           assistant_type: string | null
@@ -179,34 +206,111 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          billing_provider: string
+          cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
+          current_period_start: string | null
           daily_limit: number
           id: string
           plan: string
+          seats: number
           status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          billing_provider?: string
+          cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          current_period_start?: string | null
           daily_limit?: number
           id?: string
           plan?: string
+          seats?: number
           status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          billing_provider?: string
+          cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          current_period_start?: string | null
           daily_limit?: number
           id?: string
           plan?: string
+          seats?: number
           status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          pooled_daily_limit: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id: string
+          pooled_daily_limit?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          pooled_daily_limit?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -253,7 +357,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_quota: {
+        Args: {
+          _assistant_type?: string
+          _chat_id?: string
+          _model: string
+          _user_id: string
+        }
+        Returns: Json
+      }
+      get_billing_state: { Args: { _user_id: string }; Returns: Json }
       get_today_usage: { Args: { _user_id: string }; Returns: number }
+      is_team_member: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
