@@ -358,15 +358,10 @@ export type Database = {
     }
     Functions: {
       consume_quota: {
-        Args: {
-          _assistant_type?: string
-          _chat_id?: string
-          _model: string
-          _user_id: string
-        }
+        Args: { _assistant_type?: string; _chat_id?: string; _model: string }
         Returns: Json
       }
-      get_billing_state: { Args: { _user_id: string }; Returns: Json }
+      get_billing_state: { Args: never; Returns: Json }
       get_today_usage: { Args: { _user_id: string }; Returns: number }
       is_team_member: {
         Args: { _user_id: string; _workspace_id: string }
