@@ -24,17 +24,17 @@ export class StripeBillingProvider implements BillingProvider {
 
   async createCheckout(_args: {
     userId: string; plan: PlanId; successUrl: string; cancelUrl: string;
-  }) {
+  }): Promise<never> {
     // TODO: stripe.checkout.sessions.create({ mode: 'subscription', ... })
     throw new Error("[stripe] not implemented yet — using mock provider");
   }
 
-  async cancelSubscription(_args: { userId: string; immediate?: boolean }) {
+  async cancelSubscription(_args: { userId: string; immediate?: boolean }): Promise<never> {
     // TODO: stripe.subscriptions.update({ cancel_at_period_end: true })
     throw new Error("[stripe] not implemented yet");
   }
 
-  async changePlan(_args: { userId: string; plan: PlanId }) {
+  async changePlan(_args: { userId: string; plan: PlanId }): Promise<never> {
     // TODO: stripe.subscriptions.update({ items: [...], proration_behavior })
     throw new Error("[stripe] not implemented yet");
   }
