@@ -60,25 +60,17 @@ export const Route = createFileRoute("/api/claude")({
 
         if (!messages.length) return json({ error: "No messages" }, 400);
 
-        // Enforce daily quota server-side
-        const [{ data: sub }, { data: usage }] = await Promise.all([
-          supabase.from("subscriptions").select("daily_limit").eq("user_id", userId).maybeSingle(),
-          supabase.rpc("get_today_usage", { _user_id: userId }),
-        ]);
-        const limit = sub?.daily_limit ?? 50;
-        const used = (usage as unknown as number) ?? 0;
-        if (used >= limit) {
-          return json({ error: "Daily limit reached", code: "quota" }, 429);
-        }
-
-        // Log usage immediately
-        await supabase.from("usage_logs").insert({
-          user_id: userId,
-          chat_id: body.chatId ?? null,
-          model: ANTHROPIC_MODEL,
-          assistant_type: "general",
-          message_count: 1,
+        // Atomic quota check + log (race-condition safe, server-side enforced)
+        const { data: quotaRes, error: quotaErr } = await supabase.rpc("consume_quota", {
+          _model: ANTHROPIC_MODEL,
+          _chat_id: body.chatId ?? null,
+          _assistant_type: "general",
         });
+        if (quotaErr) return json({ error: quotaErr.message }, 500);
+        const q = quotaRes as unknown as { allowed: boolean; used: number; limit: number };
+        if (!q?.allowed) {
+          return json({ error: "Daily limit reached", code: "quota", used: q?.used, limit: q?.limit }, 429);
+        }
 
         let upstream: Response;
         try {
