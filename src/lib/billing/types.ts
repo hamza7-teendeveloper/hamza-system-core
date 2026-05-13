@@ -1,7 +1,7 @@
 // Shared billing types — single source of truth for plan/feature shapes.
 // Stripe-ready: every field maps cleanly onto Stripe customer/subscription objects.
 
-export type PlanId = "free" | "pro" | "premium" | "team" | "enterprise";
+export type PlanId = "free" | "pro" | "premium" | "team" | "business" | "enterprise";
 
 export type SubscriptionStatus =
   | "active"
@@ -15,6 +15,8 @@ export type FeatureKey =
   | "priority_routing"
   | "advanced_memory"
   | "team_workspace"
+  | "workspace_analytics"
+  | "api_access"
   | "enterprise_tools"
   | "premium_generation_speed";
 
