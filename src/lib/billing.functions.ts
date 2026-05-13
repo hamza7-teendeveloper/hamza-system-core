@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getBillingProvider } from "@/lib/billing";
 import type { BillingState, PlanId } from "@/lib/billing";
 
-const PlanSchema = z.enum(["free", "pro", "premium", "team", "enterprise"]);
+const PlanSchema = z.enum(["free", "pro", "premium", "team", "business", "enterprise"]);
 
 /** Returns the caller's full billing state (plan, limit, usage, features). */
 export const getBillingState = createServerFn({ method: "GET" })
