@@ -59,7 +59,7 @@ export const PLANS: PlanDefinition[] = [
     id: "team",
     name: "Team",
     monthlyPriceCents: 7900,
-    dailyMessageLimit: 300,
+    dailyMessageLimit: 500,
     features: [
       "premium_ai_models",
       "priority_routing",
@@ -69,11 +69,34 @@ export const PLANS: PlanDefinition[] = [
     ],
     tagline: "Collaborate with your team.",
     bullets: [
-      "Pooled 300+ messages / day",
-      "Shared workspace",
-      "Role-based access",
-      "Team usage analytics",
+      "500 shared messages / day",
+      "Multi-user workspace",
+      "Admin controls",
+      "Shared quota pool",
       "Everything in Premium",
+    ],
+  },
+  {
+    id: "business",
+    name: "Business",
+    monthlyPriceCents: 19900,
+    dailyMessageLimit: 2500,
+    features: [
+      "premium_ai_models",
+      "priority_routing",
+      "advanced_memory",
+      "premium_generation_speed",
+      "team_workspace",
+      "workspace_analytics",
+      "api_access",
+    ],
+    tagline: "Scale across your organization.",
+    bullets: [
+      "2,500 shared messages / day",
+      "Workspace analytics",
+      "API access",
+      "Priority infrastructure",
+      "Everything in Team",
     ],
   },
   {
@@ -108,7 +131,7 @@ export const PLAN_BY_ID: Record<PlanId, PlanDefinition> =
   }, {} as Record<PlanId, PlanDefinition>);
 
 export function planRank(p: PlanId): number {
-  return ["free", "pro", "premium", "team", "enterprise"].indexOf(p);
+  return ["free", "pro", "premium", "team", "business", "enterprise"].indexOf(p);
 }
 
 export function hasFeature(features: FeatureKey[], key: FeatureKey): boolean {
