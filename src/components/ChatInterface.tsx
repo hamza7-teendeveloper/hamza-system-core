@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Paperclip, Sparkles, Mic, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
+import { ArrowUp, Paperclip, Sparkles, Mic, MicOff, Volume2, VolumeX, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { useUsageStore, remainingMessages } from "@/hooks/useUsageStore";
 import { useAuth } from "@/hooks/useAuth";
+import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/useVoice";
+import { VoiceWave } from "./VoiceWave";
 import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
 import { AIAvatar } from "./AIAvatar";
 import { cn } from "@/lib/utils";
