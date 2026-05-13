@@ -46,10 +46,45 @@ export function ChatInterface() {
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const [streaming, setStreaming] = useState("");
+  const [voiceMode, setVoiceMode] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastChatIdRef = useRef<string | null>(null);
   const justSwitchedRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const inputBeforeDictationRef = useRef("");
+
+  const tts = useSpeechSynthesis();
+  const stt = useSpeechRecognition({
+    onFinal: (text) => {
+      // When the user stops dictation, drop the result into the composer.
+      const base = inputBeforeDictationRef.current;
+      const next = (base ? base.trimEnd() + " " : "") + text;
+      setInput(next.trim());
+    },
+  });
+
+  const toggleMic = () => {
+    if (stt.listening) { stt.stop(); return; }
+    if (!stt.supported) {
+      toast.error("Voice input isn't supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    inputBeforeDictationRef.current = input;
+    stt.start();
+  };
+
+  const toggleVoiceMode = () => {
+    if (!tts.supported) {
+      toast.error("Voice output isn't supported in this browser.");
+      return;
+    }
+    setVoiceMode((v) => {
+      const next = !v;
+      if (!next) tts.cancel();
+      else toast.success("Voice mode on — replies will be read aloud.");
+      return next;
+    });
+  };
 
   useEffect(() => {
     const el = scrollRef.current;
