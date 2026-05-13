@@ -25,6 +25,7 @@ const PLAN_ICONS: Record<PlanId, React.ComponentType<{ className?: string }>> = 
   pro: Zap,
   premium: Crown,
   team: Users,
+  business: Building2,
   enterprise: Building2,
 };
 

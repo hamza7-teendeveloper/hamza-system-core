@@ -16,6 +16,7 @@ import { Route as AssistantsRouteImport } from './routes/assistants'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BillingSuccessRouteImport } from './routes/billing.success'
 import { Route as BillingCancelRouteImport } from './routes/billing.cancel'
+import { Route as ApiUsageRouteImport } from './routes/api/usage'
 import { Route as ApiClaudeRouteImport } from './routes/api/claude'
 
 const UsageRoute = UsageRouteImport.update({
@@ -53,6 +54,11 @@ const BillingCancelRoute = BillingCancelRouteImport.update({
   path: '/cancel',
   getParentRoute: () => BillingRoute,
 } as any)
+const ApiUsageRoute = ApiUsageRouteImport.update({
+  id: '/api/usage',
+  path: '/api/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiClaudeRoute = ApiClaudeRouteImport.update({
   id: '/api/claude',
   path: '/api/claude',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/api/usage': typeof ApiUsageRoute
   '/billing/cancel': typeof BillingCancelRoute
   '/billing/success': typeof BillingSuccessRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/api/usage': typeof ApiUsageRoute
   '/billing/cancel': typeof BillingCancelRoute
   '/billing/success': typeof BillingSuccessRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/usage': typeof UsageRoute
   '/api/claude': typeof ApiClaudeRoute
+  '/api/usage': typeof ApiUsageRoute
   '/billing/cancel': typeof BillingCancelRoute
   '/billing/success': typeof BillingSuccessRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/usage'
     | '/api/claude'
+    | '/api/usage'
     | '/billing/cancel'
     | '/billing/success'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/usage'
     | '/api/claude'
+    | '/api/usage'
     | '/billing/cancel'
     | '/billing/success'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/usage'
     | '/api/claude'
+    | '/api/usage'
     | '/billing/cancel'
     | '/billing/success'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   UsageRoute: typeof UsageRoute
   ApiClaudeRoute: typeof ApiClaudeRoute
+  ApiUsageRoute: typeof ApiUsageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BillingCancelRouteImport
       parentRoute: typeof BillingRoute
     }
+    '/api/usage': {
+      id: '/api/usage'
+      path: '/api/usage'
+      fullPath: '/api/usage'
+      preLoaderRoute: typeof ApiUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/claude': {
       id: '/api/claude'
       path: '/api/claude'
@@ -213,6 +233,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   UsageRoute: UsageRoute,
   ApiClaudeRoute: ApiClaudeRoute,
+  ApiUsageRoute: ApiUsageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

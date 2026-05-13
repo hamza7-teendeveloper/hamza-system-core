@@ -14,7 +14,7 @@ const TIER_TO_MIN_PLAN: Record<"free" | "pro" | "enterprise", PlanId> = {
 };
 
 const PLAN_RANK: Record<PlanId, number> = {
-  free: 0, pro: 1, premium: 2, team: 3, enterprise: 4,
+  free: 0, pro: 1, premium: 2, team: 3, business: 4, enterprise: 5,
 };
 
 export function isProviderLockedForPlan(
