@@ -149,8 +149,10 @@ export function ChatInterface() {
       acc += decoder.decode(value, { stream: true });
       setStreaming(acc);
     }
-    appendMessage(chatId, { role: "assistant", model: modelTag, content: acc || "(empty response)" });
+    const finalText = acc || "(empty response)";
+    appendMessage(chatId, { role: "assistant", model: modelTag, content: finalText });
     setStreaming("");
+    return finalText;
   };
 
   const send = async (text: string) => {
@@ -171,20 +173,19 @@ export function ChatInterface() {
     const isClaude = provider.vendor.toLowerCase() === "anthropic";
 
     try {
+      let spoken = "";
       if (isClaude) {
-        await streamClaude(chatId, history, activeModel);
+        spoken = await streamClaude(chatId, history, activeModel);
         consume(userId, chatId, activeModel, provider.category);
       } else {
         await new Promise((r) => setTimeout(r, 700));
-        appendMessage(chatId, {
-          role: "assistant",
-          model: activeModel,
-          content:
-            `Routed through **${provider.name} · ${provider.modelTag}** (${provider.vendor}).\n\n` +
-            `Only Claude is wired to a live API right now — other providers will return real responses as they're connected.`,
-        });
+        spoken =
+          `Routed through ${provider.name} · ${provider.modelTag} (${provider.vendor}). ` +
+          `Only Claude is wired to a live API right now — other providers will return real responses as they're connected.`;
+        appendMessage(chatId, { role: "assistant", model: activeModel, content: spoken });
         consume(userId, chatId, activeModel, provider.category);
       }
+      if (voiceMode && spoken) tts.speak(spoken);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Request failed";
       if (msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("limit")) {
