@@ -368,9 +368,12 @@ export function ChatInterface() {
             </div>
           )}
 
-          <div className="glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)]">
+          <div className={cn(
+            "glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)] transition-all",
+            stt.listening && "ring-2 ring-rose-400/60 shadow-[0_0_40px_-8px_rgb(244_63_94_/_0.5)]",
+          )}>
             <textarea
-              value={input}
+              value={stt.listening && stt.interim ? `${input}${input ? " " : ""}${stt.interim}` : input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -379,11 +382,12 @@ export function ChatInterface() {
                 }
               }}
               placeholder={
-                locked ? `${provider.name} requires an upgrade…`
+                stt.listening ? "Listening… speak now"
+                : locked ? `${provider.name} requires an upgrade…`
                 : outOfQuota ? "Daily limit reached — upgrade to continue."
                 : `Message ${provider.name}…`
               }
-              disabled={locked || outOfQuota}
+              disabled={locked || outOfQuota || stt.listening}
               rows={1}
               className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-60"
               style={{ minHeight: 44, maxHeight: 200 }}
@@ -393,8 +397,34 @@ export function ChatInterface() {
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
                   <Paperclip className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
-                  <Mic className="h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleMic}
+                  aria-label={stt.listening ? "Stop dictation" : "Start dictation"}
+                  className={cn(
+                    "h-8 w-8 rounded-lg transition-colors",
+                    stt.listening
+                      ? "bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {stt.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleVoiceMode}
+                  aria-label={voiceMode ? "Disable voice mode" : "Enable voice mode"}
+                  title={voiceMode ? "Voice mode on — replies are read aloud" : "Voice mode off"}
+                  className={cn(
+                    "h-8 w-8 rounded-lg transition-colors",
+                    voiceMode
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {voiceMode ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </Button>
                 <select
                   value={provider.modelTag}
@@ -409,17 +439,41 @@ export function ChatInterface() {
                 </select>
               </div>
               <div className="flex items-center gap-2">
+                {stt.listening && (
+                  <span className="flex items-center gap-1.5 text-[10px] font-mono text-rose-300 animate-in fade-in">
+                    <VoiceWave active className="text-rose-300" />
+                    REC
+                  </span>
+                )}
+                {tts.speaking && !stt.listening && (
+                  <span className="flex items-center gap-1.5 text-[10px] font-mono text-primary">
+                    <VoiceWave active className="text-primary" />
+                    speaking
+                  </span>
+                )}
                 <span className="hidden text-[10px] font-mono text-muted-foreground sm:inline">
                   {remaining}/{limit} left today
                 </span>
-                <Button
-                  onClick={() => send(input)}
-                  disabled={!input.trim() || locked || outOfQuota}
-                  size="icon"
-                  className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
-                >
-                  <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
-                </Button>
+                {tts.speaking ? (
+                  <Button
+                    onClick={tts.cancel}
+                    size="icon"
+                    variant="outline"
+                    className="h-9 w-9 rounded-xl"
+                    aria-label="Stop speaking"
+                  >
+                    <VolumeX className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => send(input)}
+                    disabled={!input.trim() || locked || outOfQuota}
+                    size="icon"
+                    className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                  >
+                    <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
