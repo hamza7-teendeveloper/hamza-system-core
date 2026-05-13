@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Paperclip, Sparkles, Mic, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
+import { ArrowUp, Paperclip, Sparkles, Mic, MicOff, Volume2, VolumeX, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { useUsageStore, remainingMessages } from "@/hooks/useUsageStore";
 import { useAuth } from "@/hooks/useAuth";
+import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/useVoice";
+import { VoiceWave } from "./VoiceWave";
 import { AI_PROVIDERS, isLocked, resolveProvider } from "@/lib/aiProviders";
 import { AIAvatar } from "./AIAvatar";
 import { cn } from "@/lib/utils";
@@ -44,10 +46,45 @@ export function ChatInterface() {
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const [streaming, setStreaming] = useState("");
+  const [voiceMode, setVoiceMode] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastChatIdRef = useRef<string | null>(null);
   const justSwitchedRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const inputBeforeDictationRef = useRef("");
+
+  const tts = useSpeechSynthesis();
+  const stt = useSpeechRecognition({
+    onFinal: (text) => {
+      // When the user stops dictation, drop the result into the composer.
+      const base = inputBeforeDictationRef.current;
+      const next = (base ? base.trimEnd() + " " : "") + text;
+      setInput(next.trim());
+    },
+  });
+
+  const toggleMic = () => {
+    if (stt.listening) { stt.stop(); return; }
+    if (!stt.supported) {
+      toast.error("Voice input isn't supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    inputBeforeDictationRef.current = input;
+    stt.start();
+  };
+
+  const toggleVoiceMode = () => {
+    if (!tts.supported) {
+      toast.error("Voice output isn't supported in this browser.");
+      return;
+    }
+    setVoiceMode((v) => {
+      const next = !v;
+      if (!next) tts.cancel();
+      else toast.success("Voice mode on — replies will be read aloud.");
+      return next;
+    });
+  };
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -112,8 +149,10 @@ export function ChatInterface() {
       acc += decoder.decode(value, { stream: true });
       setStreaming(acc);
     }
-    appendMessage(chatId, { role: "assistant", model: modelTag, content: acc || "(empty response)" });
+    const finalText = acc || "(empty response)";
+    appendMessage(chatId, { role: "assistant", model: modelTag, content: finalText });
     setStreaming("");
+    return finalText;
   };
 
   const send = async (text: string) => {
@@ -134,20 +173,19 @@ export function ChatInterface() {
     const isClaude = provider.vendor.toLowerCase() === "anthropic";
 
     try {
+      let spoken = "";
       if (isClaude) {
-        await streamClaude(chatId, history, activeModel);
+        spoken = await streamClaude(chatId, history, activeModel);
         consume(userId, chatId, activeModel, provider.category);
       } else {
         await new Promise((r) => setTimeout(r, 700));
-        appendMessage(chatId, {
-          role: "assistant",
-          model: activeModel,
-          content:
-            `Routed through **${provider.name} · ${provider.modelTag}** (${provider.vendor}).\n\n` +
-            `Only Claude is wired to a live API right now — other providers will return real responses as they're connected.`,
-        });
+        spoken =
+          `Routed through ${provider.name} · ${provider.modelTag} (${provider.vendor}). ` +
+          `Only Claude is wired to a live API right now — other providers will return real responses as they're connected.`;
+        appendMessage(chatId, { role: "assistant", model: activeModel, content: spoken });
         consume(userId, chatId, activeModel, provider.category);
       }
+      if (voiceMode && spoken) tts.speak(spoken);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Request failed";
       if (msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("limit")) {
@@ -330,9 +368,12 @@ export function ChatInterface() {
             </div>
           )}
 
-          <div className="glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)]">
+          <div className={cn(
+            "glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)] transition-all",
+            stt.listening && "ring-2 ring-rose-400/60 shadow-[0_0_40px_-8px_rgb(244_63_94_/_0.5)]",
+          )}>
             <textarea
-              value={input}
+              value={stt.listening && stt.interim ? `${input}${input ? " " : ""}${stt.interim}` : input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -341,11 +382,12 @@ export function ChatInterface() {
                 }
               }}
               placeholder={
-                locked ? `${provider.name} requires an upgrade…`
+                stt.listening ? "Listening… speak now"
+                : locked ? `${provider.name} requires an upgrade…`
                 : outOfQuota ? "Daily limit reached — upgrade to continue."
                 : `Message ${provider.name}…`
               }
-              disabled={locked || outOfQuota}
+              disabled={locked || outOfQuota || stt.listening}
               rows={1}
               className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-60"
               style={{ minHeight: 44, maxHeight: 200 }}
@@ -355,8 +397,34 @@ export function ChatInterface() {
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
                   <Paperclip className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
-                  <Mic className="h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleMic}
+                  aria-label={stt.listening ? "Stop dictation" : "Start dictation"}
+                  className={cn(
+                    "h-8 w-8 rounded-lg transition-colors",
+                    stt.listening
+                      ? "bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {stt.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleVoiceMode}
+                  aria-label={voiceMode ? "Disable voice mode" : "Enable voice mode"}
+                  title={voiceMode ? "Voice mode on — replies are read aloud" : "Voice mode off"}
+                  className={cn(
+                    "h-8 w-8 rounded-lg transition-colors",
+                    voiceMode
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {voiceMode ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </Button>
                 <select
                   value={provider.modelTag}
@@ -371,17 +439,41 @@ export function ChatInterface() {
                 </select>
               </div>
               <div className="flex items-center gap-2">
+                {stt.listening && (
+                  <span className="flex items-center gap-1.5 text-[10px] font-mono text-rose-300 animate-in fade-in">
+                    <VoiceWave active className="text-rose-300" />
+                    REC
+                  </span>
+                )}
+                {tts.speaking && !stt.listening && (
+                  <span className="flex items-center gap-1.5 text-[10px] font-mono text-primary">
+                    <VoiceWave active className="text-primary" />
+                    speaking
+                  </span>
+                )}
                 <span className="hidden text-[10px] font-mono text-muted-foreground sm:inline">
                   {remaining}/{limit} left today
                 </span>
-                <Button
-                  onClick={() => send(input)}
-                  disabled={!input.trim() || locked || outOfQuota}
-                  size="icon"
-                  className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
-                >
-                  <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
-                </Button>
+                {tts.speaking ? (
+                  <Button
+                    onClick={tts.cancel}
+                    size="icon"
+                    variant="outline"
+                    className="h-9 w-9 rounded-xl"
+                    aria-label="Stop speaking"
+                  >
+                    <VolumeX className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => send(input)}
+                    disabled={!input.trim() || locked || outOfQuota}
+                    size="icon"
+                    className="h-9 w-9 rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                  >
+                    <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
