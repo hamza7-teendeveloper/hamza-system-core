@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { fetchTodayUsage, fetchSubscription, logUsage } from "@/lib/cloudSync";
+import { fetchTodayUsage, fetchSubscription } from "@/lib/cloudSync";
 
 const DEFAULT_LIMIT = 50;
 
@@ -16,7 +16,7 @@ type Actions = {
   consume: (userId: string | null, chatId: string | null, model: string, assistantType: string) => void;
 };
 
-export const useUsageStore = create<State & Actions>((set, get) => ({
+export const useUsageStore = create<State & Actions>((set) => ({
   used: 0,
   limit: DEFAULT_LIMIT,
   plan: "free",
@@ -37,9 +37,10 @@ export const useUsageStore = create<State & Actions>((set, get) => ({
 
   resetForGuest: () => set({ used: 0, limit: DEFAULT_LIMIT, plan: "free", loaded: false }),
 
-  consume: (userId, chatId, model, assistantType) => {
+  // Optimistic UI bump only — actual logging happens server-side inside the
+  // `consume_quota` SECURITY DEFINER RPC. Client never writes to usage_logs.
+  consume: () => {
     set((s) => ({ used: Math.min(s.limit, s.used + 1) }));
-    if (userId) void logUsage(userId, chatId, model, assistantType);
   },
 }));
 

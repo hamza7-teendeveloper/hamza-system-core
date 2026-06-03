@@ -104,21 +104,10 @@ export async function deleteChatRow(chatId: string) {
   if (error) console.warn("[cloudSync] deleteChat failed", error);
 }
 
-export async function logUsage(
-  userId: string,
-  chatId: string | null,
-  model: string,
-  assistantType: string,
-) {
-  const { error } = await supabase.from("usage_logs").insert({
-    user_id: userId,
-    chat_id: chatId,
-    model,
-    assistant_type: assistantType,
-    message_count: 1,
-  });
-  if (error) console.warn("[cloudSync] logUsage failed", error);
-}
+// Note: usage logging is performed exclusively server-side by the
+// `consume_quota` SECURITY DEFINER RPC. Clients cannot insert into
+// `usage_logs` (no INSERT RLS policy), which prevents quota-bypass attacks
+// (e.g. negative `message_count`). Do not re-add a client-side logger here.
 
 export async function fetchTodayUsage(userId: string): Promise<number> {
   const { data, error } = await supabase.rpc("get_today_usage", { _user_id: userId });
