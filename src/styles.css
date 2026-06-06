@@ -95,15 +95,15 @@
   --sidebar-ring: rgb(168 85 247 / 0.5);
 
   /* Gradients & shadows */
-  --gradient-primary: linear-gradient(135deg, oklch(0.68 0.21 295), oklch(0.74 0.19 320));
-  --gradient-aurora: radial-gradient(60% 60% at 20% 10%, oklch(0.68 0.21 295 / 0.35), transparent 70%),
-                     radial-gradient(50% 50% at 90% 20%, oklch(0.74 0.18 200 / 0.25), transparent 70%),
-                     radial-gradient(60% 60% at 70% 90%, oklch(0.74 0.19 320 / 0.30), transparent 70%);
-  --gradient-card: linear-gradient(135deg, oklch(1 0 0 / 0.06), oklch(1 0 0 / 0.02));
+  --gradient-primary: linear-gradient(135deg, #A855F7, #D946EF);
+  --gradient-aurora: radial-gradient(60% 60% at 20% 10%, rgb(168 85 247 / 0.22), transparent 70%),
+                     radial-gradient(50% 50% at 90% 20%, rgb(34 211 238 / 0.14), transparent 70%),
+                     radial-gradient(60% 60% at 70% 90%, rgb(217 70 239 / 0.20), transparent 70%);
+  --gradient-card: linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
 
-  --shadow-glow: 0 0 40px -8px oklch(0.68 0.21 295 / 0.5);
-  --shadow-elevated: 0 10px 40px -10px oklch(0 0 0 / 0.6), 0 2px 8px oklch(0 0 0 / 0.3);
-  --shadow-soft: 0 1px 0 oklch(1 0 0 / 0.05) inset, 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  --shadow-glow: 0 0 40px -8px rgb(168 85 247 / 0.5);
+  --shadow-elevated: 0 10px 40px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -12px rgb(0 0 0 / 0.55);
 
   --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
