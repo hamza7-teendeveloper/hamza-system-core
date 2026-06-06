@@ -164,15 +164,15 @@
   .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: oklch(1 0 0 / 0.08);
+    background: rgb(255 255 255 / 0.08);
     border-radius: 9999px;
   }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: oklch(1 0 0 / 0.16); }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 0.16); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px -4px oklch(0.68 0.21 295 / 0.5); }
-  50% { box-shadow: 0 0 32px -2px oklch(0.74 0.19 320 / 0.7); }
+  0%, 100% { box-shadow: 0 0 20px -4px rgb(168 85 247 / 0.5); }
+  50% { box-shadow: 0 0 32px -2px rgb(217 70 239 / 0.7); }
 }
 
 .animate-pulse-glow {
