@@ -131,7 +131,7 @@
   }
 
   ::selection {
-    background: oklch(0.68 0.21 295 / 0.4);
+    background: rgb(168 85 247 / 0.4);
   }
 }
 
