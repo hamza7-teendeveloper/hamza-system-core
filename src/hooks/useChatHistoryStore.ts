@@ -16,12 +16,7 @@ import {
   ASSISTANT_DEFAULT_MODEL,
   type ChatMeta,
 } from "@/lib/chatMetaEngine";
-import {
-  fetchUserChats,
-  upsertChat,
-  insertMessage,
-  deleteChatRow,
-} from "@/lib/cloudSync";
+import { fetchUserChats, upsertChat, insertMessage, deleteChatRow } from "@/lib/cloudSync";
 
 export type AssistantType = "code" | "vision" | "docs" | "voice" | "general";
 
@@ -63,7 +58,9 @@ type Actions = {
   hydrateFromStorage: () => void;
   syncFromCloud: (userId: string) => Promise<void>;
   clearForLogout: () => void;
-  createChat: (init?: Partial<Pick<Chat, "title" | "model" | "assistant" | "assistantType" | "systemContext">>) => string;
+  createChat: (
+    init?: Partial<Pick<Chat, "title" | "model" | "assistant" | "assistantType" | "systemContext">>,
+  ) => string;
   deleteChat: (id: string) => void;
   renameChat: (id: string, title: string) => void;
   pinChat: (id: string) => void;
@@ -265,9 +262,7 @@ export const useChatHistoryStore = create<State & Actions>((set, get) => {
       set((s) => {
         const { [id]: _drop, ...meta } = s.metaCache;
         return {
-          chats: s.chats.map((c) =>
-            c.id === id ? { ...c, messages, updatedAt: Date.now() } : c,
-          ),
+          chats: s.chats.map((c) => (c.id === id ? { ...c, messages, updatedAt: Date.now() } : c)),
           metaCache: meta,
         };
       });

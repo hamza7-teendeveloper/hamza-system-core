@@ -31,12 +31,15 @@ bun run build
 
 ```text
 .
-├── frontend/       # Frontend application area
-├── backend/        # Backend/server-side components
-├── src/            # Core application source
-├── supabase/       # Database and Supabase configuration
-├── public/         # Static assets
-└── ai_saas_blueprint/ # Product and AI SaaS planning
+├── src/
+│   ├── components/      # App UI (chat, sidebar, auth, billing modals) + shadcn/ui primitives
+│   ├── hooks/           # Auth, billing, chat history, usage, voice
+│   ├── integrations/    # Supabase clients, auth middleware, generated types
+│   ├── lib/             # AI provider catalog, chat meta engine, billing providers
+│   └── routes/          # TanStack Start routes, incl. server routes api/claude and api/usage
+├── supabase/            # Config and SQL migrations
+├── public/              # Static assets
+└── wrangler.jsonc       # Cloudflare Workers deployment config
 ```
 
 ## Security

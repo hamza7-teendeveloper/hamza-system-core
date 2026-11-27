@@ -19,11 +19,17 @@ import type { PlanId } from "./types";
  */
 export class StripeBillingProvider implements BillingProvider {
   readonly id = "stripe" as const;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  constructor(private supabase: SupabaseClient<Database>, private stripeKey: string) {}
+
+  constructor(
+    private supabase: SupabaseClient<Database>,
+    private stripeKey: string,
+  ) {}
 
   async createCheckout(_args: {
-    userId: string; plan: PlanId; successUrl: string; cancelUrl: string;
+    userId: string;
+    plan: PlanId;
+    successUrl: string;
+    cancelUrl: string;
   }): Promise<never> {
     // TODO: stripe.checkout.sessions.create({ mode: 'subscription', ... })
     throw new Error("[stripe] not implemented yet — using mock provider");
@@ -43,8 +49,12 @@ export class StripeBillingProvider implements BillingProvider {
     // TODO: pull customer + subscription from Stripe, write to subscriptions table.
   }
 
-  async verifyWebhook({ rawBody: _rawBody, signature: _signature }: {
-    rawBody: string; signature: string | null;
+  async verifyWebhook({
+    rawBody: _rawBody,
+    signature: _signature,
+  }: {
+    rawBody: string;
+    signature: string | null;
   }) {
     // TODO: stripe.webhooks.constructEvent(rawBody, signature, STRIPE_WEBHOOK_SECRET)
     return null;

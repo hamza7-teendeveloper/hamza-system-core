@@ -54,7 +54,9 @@ export const Route = createFileRoute("/api/claude")({
         }
 
         const messages = (body.messages ?? [])
-          .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+          .filter(
+            (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
+          )
           .slice(-MAX_HISTORY)
           .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CONTENT) }));
 
@@ -69,7 +71,10 @@ export const Route = createFileRoute("/api/claude")({
         if (quotaErr) return json({ error: quotaErr.message }, 500);
         const q = quotaRes as unknown as { allowed: boolean; used: number; limit: number };
         if (!q?.allowed) {
-          return json({ error: "Daily limit reached", code: "quota", used: q?.used, limit: q?.limit }, 429);
+          return json(
+            { error: "Daily limit reached", code: "quota", used: q?.used, limit: q?.limit },
+            429,
+          );
         }
 
         let upstream: Response;
@@ -96,7 +101,10 @@ export const Route = createFileRoute("/api/claude")({
 
         if (!upstream.ok || !upstream.body) {
           const text = await upstream.text().catch(() => "");
-          return json({ error: `Anthropic ${upstream.status}`, detail: text.slice(0, 500) }, upstream.status);
+          return json(
+            { error: `Anthropic ${upstream.status}`, detail: text.slice(0, 500) },
+            upstream.status,
+          );
         }
 
         // Parse SSE → emit plain text deltas as a stream

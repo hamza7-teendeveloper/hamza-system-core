@@ -6,7 +6,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Chat — HAMZA.SYS v5" },
-      { name: "description", content: "Chat with every leading AI model from one premium workspace." },
+      {
+        name: "description",
+        content: "Chat with every leading AI model from one premium workspace.",
+      },
     ],
   }),
 });

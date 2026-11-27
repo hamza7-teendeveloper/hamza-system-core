@@ -1,5 +1,14 @@
 import { useState, useMemo, useRef } from "react";
-import { Search, Plus, MessageSquare, PanelLeftClose, PanelLeftOpen, Download, Upload, MoreHorizontal } from "lucide-react";
+import {
+  Search,
+  Plus,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Download,
+  Upload,
+  MoreHorizontal,
+} from "lucide-react";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
 import { ChatHistoryItem } from "./ChatHistoryItem";
 import { groupChats, filterChats } from "@/lib/chatUtils";
@@ -57,10 +66,7 @@ export function ChatHistorySidebar() {
     toast.success(`Exported ${chats.length} chat${chats.length === 1 ? "" : "s"}`);
   };
 
-  const groups = useMemo(
-    () => groupChats(filterChats(chats, searchQuery)),
-    [chats, searchQuery],
-  );
+  const groups = useMemo(() => groupChats(filterChats(chats, searchQuery)), [chats, searchQuery]);
 
   if (collapsed) {
     return (
@@ -96,9 +102,7 @@ export function ChatHistorySidebar() {
       {/* Sticky header */}
       <div className="sticky top-0 z-10 border-b border-border/60 bg-background/60 px-3 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-sm font-semibold tracking-tight">
-            Chats
-          </h3>
+          <h3 className="font-display text-sm font-semibold tracking-tight">Chats</h3>
           <div className="flex items-center gap-0.5">
             <button
               onClick={() => createChat()}

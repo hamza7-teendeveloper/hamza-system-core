@@ -20,7 +20,11 @@ type V1Chat = Omit<Chat, "messages"> & {
   messages: Array<{ role: "user" | "assistant"; content: string; model?: string }>;
 };
 
-function migrateV1ToV2(data: { version: number; chats: V1Chat[]; activeChatId: string | null }): PersistedShape {
+function migrateV1ToV2(data: {
+  version: number;
+  chats: V1Chat[];
+  activeChatId: string | null;
+}): PersistedShape {
   return {
     version: 2,
     activeChatId: data.activeChatId,
@@ -174,7 +178,10 @@ export function parseBackup(raw: string): ChatBackup {
   };
 }
 
-export function mergeChats(existing: Chat[], incoming: Chat[]): { chats: Chat[]; imported: number; skipped: number } {
+export function mergeChats(
+  existing: Chat[],
+  incoming: Chat[],
+): { chats: Chat[]; imported: number; skipped: number } {
   const byId = new Map(existing.map((c) => [c.id, c]));
   let imported = 0;
   let skipped = 0;

@@ -58,9 +58,10 @@ export const useBilling = create<Store>((set, get) => ({
     }
   },
   reset: () => set({ state: DEFAULT, loaded: false }),
-  noteUsage: () => set((s) => ({
-    state: { ...s.state, usedToday: Math.min(s.state.dailyLimit, s.state.usedToday + 1) },
-  })),
+  noteUsage: () =>
+    set((s) => ({
+      state: { ...s.state, usedToday: Math.min(s.state.dailyLimit, s.state.usedToday + 1) },
+    })),
   setUsage: (used) => set((s) => ({ state: { ...s.state, usedToday: used } })),
 }));
 
@@ -68,7 +69,5 @@ export const useBilling = create<Store>((set, get) => ({
 export const remaining = (s: BillingState) => Math.max(0, s.dailyLimit - s.usedToday);
 export const outOfQuota = (s: BillingState) => s.usedToday >= s.dailyLimit;
 export const hasFeatureFlag = (s: BillingState, k: FeatureKey) => s.features.includes(k);
-export const isProviderLocked = (
-  providerTier: "free" | "pro" | "enterprise",
-  s: BillingState,
-) => isProviderLockedForPlan(providerTier, s.plan);
+export const isProviderLocked = (providerTier: "free" | "pro" | "enterprise", s: BillingState) =>
+  isProviderLockedForPlan(providerTier, s.plan);

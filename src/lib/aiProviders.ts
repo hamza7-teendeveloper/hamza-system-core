@@ -18,26 +18,58 @@ export type AICategoryMeta = {
   label: string;
   description: string;
   /** Lucide icon name — resolved in UI to keep this file framework-free. */
-  icon:
-    | "Sparkles"
-    | "Code2"
-    | "Globe"
-    | "PenLine"
-    | "Image"
-    | "Video"
-    | "Zap"
-    | "Briefcase";
+  icon: "Sparkles" | "Code2" | "Globe" | "PenLine" | "Image" | "Video" | "Zap" | "Briefcase";
 };
 
 export const AI_CATEGORIES: AICategoryMeta[] = [
-  { id: "general", label: "General AI", description: "All-round chat & reasoning models.", icon: "Sparkles" },
-  { id: "coding", label: "Coding AI", description: "Pair programmers and code agents.", icon: "Code2" },
-  { id: "research", label: "Research AI", description: "Web search, citations, deep research.", icon: "Globe" },
-  { id: "writing", label: "Writing AI", description: "Long-form, marketing & copy.", icon: "PenLine" },
-  { id: "image", label: "Image AI", description: "Generate, edit and design images.", icon: "Image" },
-  { id: "video", label: "Video AI", description: "Generative video & motion tools.", icon: "Video" },
-  { id: "productivity", label: "Productivity AI", description: "Notes, meetings, automation.", icon: "Zap" },
-  { id: "business", label: "Business AI", description: "Spreadsheets, ops & growth.", icon: "Briefcase" },
+  {
+    id: "general",
+    label: "General AI",
+    description: "All-round chat & reasoning models.",
+    icon: "Sparkles",
+  },
+  {
+    id: "coding",
+    label: "Coding AI",
+    description: "Pair programmers and code agents.",
+    icon: "Code2",
+  },
+  {
+    id: "research",
+    label: "Research AI",
+    description: "Web search, citations, deep research.",
+    icon: "Globe",
+  },
+  {
+    id: "writing",
+    label: "Writing AI",
+    description: "Long-form, marketing & copy.",
+    icon: "PenLine",
+  },
+  {
+    id: "image",
+    label: "Image AI",
+    description: "Generate, edit and design images.",
+    icon: "Image",
+  },
+  {
+    id: "video",
+    label: "Video AI",
+    description: "Generative video & motion tools.",
+    icon: "Video",
+  },
+  {
+    id: "productivity",
+    label: "Productivity AI",
+    description: "Notes, meetings, automation.",
+    icon: "Zap",
+  },
+  {
+    id: "business",
+    label: "Business AI",
+    description: "Spreadsheets, ops & growth.",
+    icon: "Briefcase",
+  },
 ];
 
 export type AIProvider = {
@@ -413,14 +445,13 @@ export const PROVIDER_BY_ID: Record<string, AIProvider> = Object.fromEntries(
   AI_PROVIDERS.map((p) => [p.id, p]),
 );
 
-export const PROVIDERS_BY_CATEGORY: Record<AICategory, AIProvider[]> =
-  AI_CATEGORIES.reduce(
-    (acc, c) => {
-      acc[c.id] = AI_PROVIDERS.filter((p) => p.category === c.id);
-      return acc;
-    },
-    {} as Record<AICategory, AIProvider[]>,
-  );
+export const PROVIDERS_BY_CATEGORY: Record<AICategory, AIProvider[]> = AI_CATEGORIES.reduce(
+  (acc, c) => {
+    acc[c.id] = AI_PROVIDERS.filter((p) => p.category === c.id);
+    return acc;
+  },
+  {} as Record<AICategory, AIProvider[]>,
+);
 
 /** User's current entitlement tier (mock — wire to billing later). */
 export const CURRENT_USER_TIER: ProviderTier = "free";

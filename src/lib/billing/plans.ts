@@ -124,11 +124,13 @@ export const PLANS: PlanDefinition[] = [
   },
 ];
 
-export const PLAN_BY_ID: Record<PlanId, PlanDefinition> =
-  PLANS.reduce((acc, p) => {
+export const PLAN_BY_ID: Record<PlanId, PlanDefinition> = PLANS.reduce(
+  (acc, p) => {
     acc[p.id] = p;
     return acc;
-  }, {} as Record<PlanId, PlanDefinition>);
+  },
+  {} as Record<PlanId, PlanDefinition>,
+);
 
 export function planRank(p: PlanId): number {
   return ["free", "pro", "premium", "team", "business", "enterprise"].indexOf(p);

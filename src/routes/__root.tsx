@@ -46,7 +46,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <h1 className="text-xl font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
-          onClick={() => { router.invalidate(); reset(); }}
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
           className="mt-6 inline-flex items-center justify-center rounded-xl bg-[var(--gradient-primary)] px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
         >
           Try again
@@ -62,15 +65,41 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "https://preview--hamzas-magic-system. — Unified AI Workspace" },
-      { name: "description", content: "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models." },
-      { property: "og:title", content: "https://preview--hamzas-magic-system. — Unified AI Workspace" },
-      { property: "og:description", content: "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models." },
+      {
+        name: "description",
+        content:
+          "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models.",
+      },
+      {
+        property: "og:title",
+        content: "https://preview--hamzas-magic-system. — Unified AI Workspace",
+      },
+      {
+        property: "og:description",
+        content:
+          "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "https://preview--hamzas-magic-system. — Unified AI Workspace" },
-      { name: "twitter:description", content: "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/bNGFRdkuZ6USxF9sGgczYU2h5ez1/social-images/social-1778926639361-ceaffb70-730f-407e-9b77-7f12a3787124.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/bNGFRdkuZ6USxF9sGgczYU2h5ez1/social-images/social-1778926639361-ceaffb70-730f-407e-9b77-7f12a3787124.webp" },
+      {
+        name: "twitter:title",
+        content: "https://preview--hamzas-magic-system. — Unified AI Workspace",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Every AI assistant in one premium workspace. Chat, code, vision, voice, and docs — powered by the world's best models.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/bNGFRdkuZ6USxF9sGgczYU2h5ez1/social-images/social-1778926639361-ceaffb70-730f-407e-9b77-7f12a3787124.webp",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/bNGFRdkuZ6USxF9sGgczYU2h5ez1/social-images/social-1778926639361-ceaffb70-730f-407e-9b77-7f12a3787124.webp",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

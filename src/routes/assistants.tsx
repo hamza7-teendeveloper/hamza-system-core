@@ -55,9 +55,7 @@ function AssistantsPage() {
 
   const filtered = useMemo(() => {
     const base =
-      filter === "all"
-        ? AI_PROVIDERS
-        : AI_PROVIDERS.filter((p) => p.category === filter);
+      filter === "all" ? AI_PROVIDERS : AI_PROVIDERS.filter((p) => p.category === filter);
     return searchProviders(query, base);
   }, [query, filter]);
 
@@ -78,12 +76,11 @@ function AssistantsPage() {
           <Sparkles className="h-3 w-3 text-primary" /> Assistant directory
         </div>
         <h1 className="font-display text-4xl font-bold tracking-tight">
-          <span className="text-gradient">{AI_PROVIDERS.length}+</span> AI
-          assistants, one workspace
+          <span className="text-gradient">{AI_PROVIDERS.length}+</span> AI assistants, one workspace
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Switch between leading models and specialized agents. Your memory and
-          chat history stay synced across every assistant.
+          Switch between leading models and specialized agents. Your memory and chat history stay
+          synced across every assistant.
         </p>
       </div>
 
@@ -134,8 +131,7 @@ function AssistantsPage() {
       {filtered.length === 0 ? (
         <div className="glass rounded-2xl p-10 text-center">
           <p className="text-sm text-muted-foreground">
-            No assistants match{" "}
-            <span className="font-mono text-foreground">"{query}"</span>.
+            No assistants match <span className="font-mono text-foreground">"{query}"</span>.
           </p>
         </div>
       ) : filter === "all" && !query ? (

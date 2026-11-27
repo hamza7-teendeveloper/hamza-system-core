@@ -12,8 +12,15 @@ export class MockBillingProvider implements BillingProvider {
   readonly id = "mock" as const;
   constructor(private supabase: SupabaseClient<Database>) {}
 
-  async createCheckout({ userId, plan, successUrl }: {
-    userId: string; plan: PlanId; successUrl: string; cancelUrl: string;
+  async createCheckout({
+    userId,
+    plan,
+    successUrl,
+  }: {
+    userId: string;
+    plan: PlanId;
+    successUrl: string;
+    cancelUrl: string;
   }) {
     const def = PLAN_BY_ID[plan];
     if (!def) throw new Error(`Unknown plan: ${plan}`);

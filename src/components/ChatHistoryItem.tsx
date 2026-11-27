@@ -38,7 +38,8 @@ export function ChatHistoryItem({ chat }: { chat: Chat }) {
       className={cn(
         "group/item relative cursor-pointer rounded-xl px-3 py-2.5 transition-all duration-200",
         "hover:bg-white/[0.04]",
-        isActive && "bg-white/[0.06] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_30%,transparent)]",
+        isActive &&
+          "bg-white/[0.06] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_30%,transparent)]",
       )}
     >
       {isActive && (
@@ -64,13 +65,20 @@ export function ChatHistoryItem({ chat }: { chat: Chat }) {
                 className="w-full rounded-md border border-border bg-secondary/60 px-1.5 py-0.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
               />
               <button
-                onClick={(e) => { e.stopPropagation(); commitRename(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  commitRename();
+                }}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Check className="h-3.5 w-3.5" />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); setDraft(chat.title); setRenaming(false); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDraft(chat.title);
+                  setRenaming(false);
+                }}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
@@ -79,14 +87,10 @@ export function ChatHistoryItem({ chat }: { chat: Chat }) {
           ) : (
             <div className="flex items-center gap-1.5">
               {chat.pinned && <Pin className="h-3 w-3 shrink-0 text-primary" />}
-              <h4 className="truncate text-xs font-medium text-foreground/95">
-                {chat.title}
-              </h4>
+              <h4 className="truncate text-xs font-medium text-foreground/95">{chat.title}</h4>
             </div>
           )}
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-            {preview}
-          </p>
+          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{preview}</p>
           <div className="mt-1.5 flex items-center gap-1.5">
             <span className="rounded-md border border-border/70 bg-secondary/40 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
               {chat.model}
@@ -106,21 +110,30 @@ export function ChatHistoryItem({ chat }: { chat: Chat }) {
       {!renaming && (
         <div className="absolute right-2 top-2 flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/item:opacity-100">
           <button
-            onClick={(e) => { e.stopPropagation(); setRenaming(true); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setRenaming(true);
+            }}
             title="Rename"
             className="rounded-md p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground"
           >
             <Pencil className="h-3 w-3" />
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); pinChat(chat.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              pinChat(chat.id);
+            }}
             title={chat.pinned ? "Unpin" : "Pin"}
             className="rounded-md p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground"
           >
             {chat.pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); deleteChat(chat.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              deleteChat(chat.id);
+            }}
             title="Delete"
             className="rounded-md p-1 text-muted-foreground hover:bg-rose-500/20 hover:text-rose-300"
           >

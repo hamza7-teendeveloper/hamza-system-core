@@ -3,12 +3,7 @@
 
 export type PlanId = "free" | "pro" | "premium" | "team" | "business" | "enterprise";
 
-export type SubscriptionStatus =
-  | "active"
-  | "trialing"
-  | "past_due"
-  | "canceled"
-  | "incomplete";
+export type SubscriptionStatus = "active" | "trialing" | "past_due" | "canceled" | "incomplete";
 
 export type FeatureKey =
   | "premium_ai_models"

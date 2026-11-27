@@ -15,7 +15,11 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Pricing — HAMZA.SYS v5" },
-      { name: "description", content: "Simple, transparent pricing for the unified AI workspace. Free, Pro, Premium, Team, Enterprise." },
+      {
+        name: "description",
+        content:
+          "Simple, transparent pricing for the unified AI workspace. Free, Pro, Premium, Team, Enterprise.",
+      },
     ],
   }),
 });
@@ -74,7 +78,10 @@ function PricingPage() {
     try {
       const r = await checkout({ data: { plan, origin: window.location.origin } });
       if (r.kind === "redirect") window.location.href = r.url;
-      else { await refresh(); toast.success(`Switched to ${plan}`); }
+      else {
+        await refresh();
+        toast.success(`Switched to ${plan}`);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Checkout failed");
     } finally {
@@ -124,10 +131,12 @@ function PricingPage() {
               )}
 
               <div className="mb-4 flex items-center gap-2.5">
-                <div className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-xl",
-                  p.highlight ? "bg-[var(--gradient-primary)]" : "bg-secondary",
-                )}>
+                <div
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-xl",
+                    p.highlight ? "bg-[var(--gradient-primary)]" : "bg-secondary",
+                  )}
+                >
                   <Icon className="h-4 w-4 text-foreground" />
                 </div>
                 <div>
@@ -141,7 +150,9 @@ function PricingPage() {
                   <span className="font-display text-2xl font-bold">Custom</span>
                 ) : (
                   <>
-                    <span className="font-display text-3xl font-bold">${(p.monthlyPriceCents / 100).toFixed(0)}</span>
+                    <span className="font-display text-3xl font-bold">
+                      ${(p.monthlyPriceCents / 100).toFixed(0)}
+                    </span>
                     <span className="text-xs text-muted-foreground">/ mo</span>
                   </>
                 )}
@@ -156,8 +167,8 @@ function PricingPage() {
                   p.highlight
                     ? "bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90"
                     : isCurrent
-                    ? "bg-secondary text-muted-foreground"
-                    : "bg-secondary text-foreground hover:bg-secondary/80",
+                      ? "bg-secondary text-muted-foreground"
+                      : "bg-secondary text-foreground hover:bg-secondary/80",
                 )}
               >
                 {loading === p.id ? (
@@ -192,7 +203,8 @@ function PricingPage() {
           <Users className="h-5 w-5 text-primary" />
           <h3 className="mt-3 font-display text-lg font-semibold">Team workspaces</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pool messages, share chats, manage roles. Built for product, design and engineering teams.
+            Pool messages, share chats, manage roles. Built for product, design and engineering
+            teams.
           </p>
           <Button
             onClick={() => handle("team")}
@@ -209,12 +221,7 @@ function PricingPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             SSO/SAML, custom quotas, dedicated routing, white-glove onboarding. Designed for orgs.
           </p>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="mt-4 rounded-xl"
-          >
+          <Button asChild variant="outline" size="sm" className="mt-4 rounded-xl">
             <a href="mailto:sales@hamza.sys?subject=Enterprise%20inquiry">Contact sales</a>
           </Button>
         </div>
@@ -247,7 +254,10 @@ function PricingPage() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium text-foreground">{item.q}</span>
                   <ChevronDown
-                    className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+                    className={cn(
+                      "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                      open && "rotate-180",
+                    )}
                   />
                 </div>
                 {open && (

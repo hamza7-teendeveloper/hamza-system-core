@@ -21,9 +21,7 @@ export function AISelector() {
   };
 
   // Featured + always include the currently active model so users see selection state.
-  const featured: AIProvider[] = AI_PROVIDERS.filter(
-    (p) => p.featured || p.id === current.id,
-  );
+  const featured: AIProvider[] = AI_PROVIDERS.filter((p) => p.featured || p.id === current.id);
 
   return (
     <div className="space-y-1 px-1 group-data-[collapsible=icon]:hidden">
@@ -38,16 +36,15 @@ export function AISelector() {
             className={cn(
               "group/ai relative flex w-full items-center gap-2.5 rounded-xl border border-transparent px-2 py-2 text-left transition-all duration-200",
               "hover:border-border hover:bg-white/[0.04]",
-              active && "border-border bg-white/[0.05] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_30%,transparent)]",
+              active &&
+                "border-border bg-white/[0.05] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_30%,transparent)]",
               locked && "cursor-not-allowed opacity-60 hover:bg-transparent",
             )}
           >
             <AIAvatar provider={p} size="sm" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-xs font-semibold text-foreground/95">
-                  {p.name}
-                </span>
+                <span className="truncate text-xs font-semibold text-foreground/95">{p.name}</span>
                 {p.tier !== "free" && (
                   <span
                     className={cn(

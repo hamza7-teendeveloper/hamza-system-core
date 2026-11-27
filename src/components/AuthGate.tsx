@@ -15,7 +15,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const refreshBilling = useBilling((s) => s.refresh);
   const resetBilling = useBilling((s) => s.reset);
 
-  useEffect(() => { bootstrapAuth(); }, []);
+  useEffect(() => {
+    bootstrapAuth();
+  }, []);
 
   useEffect(() => {
     if (!user) {

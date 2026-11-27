@@ -2,7 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  CreditCard, Calendar, Zap, AlertTriangle, RotateCcw, Loader2, ArrowRight,
+  CreditCard,
+  Calendar,
+  Zap,
+  AlertTriangle,
+  RotateCcw,
+  Loader2,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PLAN_BY_ID } from "@/lib/billing";
@@ -17,7 +23,10 @@ export const Route = createFileRoute("/billing")({
   head: () => ({
     meta: [
       { title: "Billing — HAMZA.SYS v5" },
-      { name: "description", content: "Manage your HAMZA.SYS subscription, usage, and billing details." },
+      {
+        name: "description",
+        content: "Manage your HAMZA.SYS subscription, usage, and billing details.",
+      },
     ],
   }),
 });
@@ -30,7 +39,9 @@ function BillingDashboard() {
   const cancel = useServerFn(cancelSubscription);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (user) void refresh(); }, [user, refresh]);
+  useEffect(() => {
+    if (user) void refresh();
+  }, [user, refresh]);
 
   if (!user) {
     return (
@@ -104,7 +115,10 @@ function BillingDashboard() {
                 )}
               </div>
               <Link to="/pricing">
-                <Button size="sm" className="bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90">
+                <Button
+                  size="sm"
+                  className="bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90"
+                >
                   Change plan <ArrowRight className="ml-1 h-3.5 w-3.5" />
                 </Button>
               </Link>
@@ -135,7 +149,11 @@ function BillingDashboard() {
               <div
                 className={cn(
                   "h-full rounded-full transition-[width] duration-500",
-                  pct > 90 ? "bg-rose-400" : pct > 70 ? "bg-amber-400" : "bg-[var(--gradient-primary)]",
+                  pct > 90
+                    ? "bg-rose-400"
+                    : pct > 70
+                      ? "bg-amber-400"
+                      : "bg-[var(--gradient-primary)]",
                 )}
                 style={{ width: `${pct}%` }}
               />
@@ -163,7 +181,11 @@ function BillingDashboard() {
             <h3 className="font-display text-sm font-semibold">Manage</h3>
             <div className="mt-3 space-y-2">
               <Link to="/pricing">
-                <Button variant="outline" size="sm" className="w-full justify-start rounded-xl text-xs">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start rounded-xl text-xs"
+                >
                   <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Change plan
                 </Button>
               </Link>
@@ -181,7 +203,10 @@ function BillingDashboard() {
               {state.cancelAtPeriodEnd && (
                 <p className="text-[11px] text-muted-foreground">
                   Renew by switching to a paid plan from{" "}
-                  <Link to="/pricing" className="text-primary underline-offset-4 hover:underline">pricing</Link>.
+                  <Link to="/pricing" className="text-primary underline-offset-4 hover:underline">
+                    pricing
+                  </Link>
+                  .
                 </p>
               )}
             </div>
@@ -208,10 +233,12 @@ function PlanBadge({ status }: { status: string }) {
     incomplete: "bg-muted text-muted-foreground",
   };
   return (
-    <span className={cn(
-      "rounded-md px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider",
-      map[status] ?? "bg-muted text-muted-foreground",
-    )}>
+    <span
+      className={cn(
+        "rounded-md px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider",
+        map[status] ?? "bg-muted text-muted-foreground",
+      )}
+    >
       {status}
     </span>
   );

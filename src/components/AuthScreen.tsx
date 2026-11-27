@@ -105,8 +105,14 @@ export function AuthScreen() {
             className="w-full rounded-xl bg-[var(--gradient-primary)] text-primary-foreground hover:opacity-90"
           >
             {busy ? (
-              <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Working…</span>
-            ) : mode === "signin" ? "Sign in" : "Create account"}
+              <span className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" /> Working…
+              </span>
+            ) : mode === "signin" ? (
+              "Sign in"
+            ) : (
+              "Create account"
+            )}
           </Button>
         </form>
 
@@ -125,10 +131,20 @@ export function AuthScreen() {
   );
 }
 
-function Field({ icon: Icon, label, children }: { icon: typeof Mail; label: string; children: React.ReactNode }) {
+function Field({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof Mail;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+        {label}
+      </span>
       <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-secondary/30 px-3 py-2.5 focus-within:border-primary/50 focus-within:bg-secondary/50">
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
         {children}

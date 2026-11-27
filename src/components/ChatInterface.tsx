@@ -1,5 +1,18 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Paperclip, Sparkles, Mic, MicOff, Volume2, VolumeX, Globe, Code2, Image as ImageIcon, Brain, Lock } from "lucide-react";
+import {
+  ArrowUp,
+  Paperclip,
+  Sparkles,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Globe,
+  Code2,
+  Image as ImageIcon,
+  Brain,
+  Lock,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useChatHistoryStore } from "@/hooks/useChatHistoryStore";
@@ -64,7 +77,10 @@ export function ChatInterface() {
   });
 
   const toggleMic = () => {
-    if (stt.listening) { stt.stop(); return; }
+    if (stt.listening) {
+      stt.stop();
+      return;
+    }
     if (!stt.supported) {
       toast.error("Voice input isn't supported in this browser. Try Chrome or Edge.");
       return;
@@ -119,8 +135,14 @@ export function ChatInterface() {
     if (activeChat) setActiveModel(activeChat.id, modelTag);
   };
 
-  const streamClaude = async (chatId: string, history: { role: "user" | "assistant"; content: string }[], modelTag: string) => {
-    const { data: { session } } = await supabase.auth.getSession();
+  const streamClaude = async (
+    chatId: string,
+    history: { role: "user" | "assistant"; content: string }[],
+    modelTag: string,
+  ) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const token = session?.access_token;
     if (!token) throw new Error("Not signed in");
 
@@ -163,8 +185,10 @@ export function ChatInterface() {
     const activeModel = provider.modelTag;
     if (!chatId) chatId = createChat({ model: activeModel });
 
-    const history = [...(chats.find((c) => c.id === chatId)?.messages ?? []), { role: "user" as const, content: value }]
-      .map((m) => ({ role: m.role, content: m.content }));
+    const history = [
+      ...(chats.find((c) => c.id === chatId)?.messages ?? []),
+      { role: "user" as const, content: value },
+    ].map((m) => ({ role: m.role, content: m.content }));
 
     appendMessage(chatId, { role: "user", content: value });
     setInput("");
@@ -277,13 +301,19 @@ export function ChatInterface() {
               </div>
             </div>
           ) : (
-            <div key={activeChatId ?? "empty"} className="space-y-6 animate-in fade-in duration-200">
+            <div
+              key={activeChatId ?? "empty"}
+              className="space-y-6 animate-in fade-in duration-200"
+            >
               {messages.map((m, i) => {
                 const msgProvider = m.role === "assistant" ? resolveProvider(m.model) : provider;
                 return (
                   <div
                     key={i}
-                    className={cn("flex gap-3 animate-in fade-in slide-in-from-bottom-1 duration-300", m.role === "user" ? "justify-end" : "justify-start")}
+                    className={cn(
+                      "flex gap-3 animate-in fade-in slide-in-from-bottom-1 duration-300",
+                      m.role === "user" ? "justify-end" : "justify-start",
+                    )}
                   >
                     {m.role === "assistant" && <AIAvatar provider={msgProvider} size="sm" />}
                     <div
@@ -368,12 +398,17 @@ export function ChatInterface() {
             </div>
           )}
 
-          <div className={cn(
-            "glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)] transition-all",
-            stt.listening && "ring-2 ring-rose-400/60 shadow-[0_0_40px_-8px_rgb(244_63_94_/_0.5)]",
-          )}>
+          <div
+            className={cn(
+              "glass-strong rounded-2xl p-2 shadow-[var(--shadow-elevated)] transition-all",
+              stt.listening &&
+                "ring-2 ring-rose-400/60 shadow-[0_0_40px_-8px_rgb(244_63_94_/_0.5)]",
+            )}
+          >
             <textarea
-              value={stt.listening && stt.interim ? `${input}${input ? " " : ""}${stt.interim}` : input}
+              value={
+                stt.listening && stt.interim ? `${input}${input ? " " : ""}${stt.interim}` : input
+              }
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -382,10 +417,13 @@ export function ChatInterface() {
                 }
               }}
               placeholder={
-                stt.listening ? "Listening… speak now"
-                : locked ? `${provider.name} requires an upgrade…`
-                : outOfQuota ? "Daily limit reached — upgrade to continue."
-                : `Message ${provider.name}…`
+                stt.listening
+                  ? "Listening… speak now"
+                  : locked
+                    ? `${provider.name} requires an upgrade…`
+                    : outOfQuota
+                      ? "Daily limit reached — upgrade to continue."
+                      : `Message ${provider.name}…`
               }
               disabled={locked || outOfQuota || stt.listening}
               rows={1}
@@ -394,7 +432,11 @@ export function ChatInterface() {
             />
             <div className="flex items-center justify-between gap-2 px-1 pt-1">
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                >
                   <Paperclip className="h-4 w-4" />
                 </Button>
                 <Button
@@ -433,7 +475,8 @@ export function ChatInterface() {
                 >
                   {AI_PROVIDERS.map((p) => (
                     <option key={p.id} value={p.modelTag} className="bg-popover">
-                      {p.name} · {p.modelTag}{isLocked(p) ? " 🔒" : ""}
+                      {p.name} · {p.modelTag}
+                      {isLocked(p) ? " 🔒" : ""}
                     </option>
                   ))}
                 </select>

@@ -14,7 +14,9 @@ function SuccessPage() {
   const plan = search?.get("plan") ?? "your new plan";
   const refresh = useBilling((s) => s.refresh);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-6 py-12 text-center">
@@ -33,7 +35,9 @@ function SuccessPage() {
             </Button>
           </Link>
           <Link to="/billing">
-            <Button variant="outline" className="rounded-xl">View billing</Button>
+            <Button variant="outline" className="rounded-xl">
+              View billing
+            </Button>
           </Link>
         </div>
       </div>

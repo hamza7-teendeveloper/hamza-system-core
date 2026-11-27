@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Sparkles, Check, X, Loader2, Crown } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PLANS, type PlanId } from "@/lib/billing";
 import { createCheckout } from "@/lib/billing.functions";
@@ -93,7 +99,10 @@ export function UpgradeModal({ open, onOpenChange, reason, defaultPlan = "pro" }
                   <p className="mt-1 text-[11px] text-muted-foreground">{p.tagline}</p>
                   <ul className="mt-3 space-y-1.5">
                     {p.bullets.slice(0, 4).map((b) => (
-                      <li key={b} className="flex items-start gap-1.5 text-[11px] text-foreground/80">
+                      <li
+                        key={b}
+                        className="flex items-start gap-1.5 text-[11px] text-foreground/80"
+                      >
                         <Check className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
                         <span>{b}</span>
                       </li>

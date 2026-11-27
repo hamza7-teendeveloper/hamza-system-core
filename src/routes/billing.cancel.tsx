@@ -25,7 +25,9 @@ function CancelPage() {
             </Button>
           </Link>
           <Link to="/">
-            <Button variant="outline" className="rounded-xl">Continue free</Button>
+            <Button variant="outline" className="rounded-xl">
+              Continue free
+            </Button>
           </Link>
         </div>
       </div>

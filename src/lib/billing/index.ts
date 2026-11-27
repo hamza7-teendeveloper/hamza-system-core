@@ -22,9 +22,7 @@ export { PLANS, PLAN_BY_ID, planRank, hasFeature } from "./plans";
  * `subscriptions` table has no user-facing UPDATE policy (RLS blocks self-upgrade).
  * The `_userScopedSupabase` arg is kept for API symmetry but not used for writes.
  */
-export function getBillingProvider(
-  _userScopedSupabase: SupabaseClient<Database>,
-): BillingProvider {
+export function getBillingProvider(_userScopedSupabase: SupabaseClient<Database>): BillingProvider {
   const mode = process.env.BILLING_PROVIDER ?? "mock";
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   if (mode === "stripe" && stripeKey) {

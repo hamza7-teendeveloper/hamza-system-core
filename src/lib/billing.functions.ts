@@ -60,9 +60,7 @@ export const createCheckout = createServerFn({ method: "POST" })
 /** Switch plan (mock-applied immediately). */
 export const changePlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { plan: PlanId }) =>
-    z.object({ plan: PlanSchema }).parse(data),
-  )
+  .inputValidator((data: { plan: PlanId }) => z.object({ plan: PlanSchema }).parse(data))
   .handler(async ({ data, context }) => {
     const provider = getBillingProvider(context.supabase);
     return provider.changePlan({ userId: context.userId, plan: data.plan });

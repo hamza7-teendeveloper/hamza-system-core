@@ -35,7 +35,10 @@ export function UserMenu() {
         <DropdownMenuItem disabled className="text-xs">
           <UserIcon className="mr-2 h-3.5 w-3.5" /> Profile (soon)
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => void signOut()} className="text-xs text-rose-300 focus:text-rose-200">
+        <DropdownMenuItem
+          onClick={() => void signOut()}
+          className="text-xs text-rose-300 focus:text-rose-200"
+        >
           <LogOut className="mr-2 h-3.5 w-3.5" /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

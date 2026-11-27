@@ -44,9 +44,7 @@ export function AIProviderCard({ provider }: { provider: AIProvider }) {
         <AIAvatar provider={provider} size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="truncate font-display text-sm font-semibold">
-              {provider.name}
-            </h3>
+            <h3 className="truncate font-display text-sm font-semibold">{provider.name}</h3>
             {provider.tier !== "free" && (
               <span
                 className={cn(
@@ -68,9 +66,7 @@ export function AIProviderCard({ provider }: { provider: AIProvider }) {
         {!locked && isActive && <Check className="h-3.5 w-3.5 text-primary" />}
       </div>
 
-      <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">
-        {provider.description}
-      </p>
+      <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">{provider.description}</p>
 
       {provider.capabilities && provider.capabilities.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1">
@@ -106,10 +102,7 @@ export function AIProviderCard({ provider }: { provider: AIProvider }) {
             {!isActive && <ArrowRight className="h-3 w-3" />}
           </button>
         )}
-        <Link
-          to="/"
-          className="text-[10px] font-mono text-muted-foreground hover:text-foreground"
-        >
+        <Link to="/" className="text-[10px] font-mono text-muted-foreground hover:text-foreground">
           open chat →
         </Link>
       </div>

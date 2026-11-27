@@ -16,7 +16,9 @@ export function UsageCounter() {
           <Zap className="h-3 w-3 text-primary" />
           <span className="text-[11px] font-medium text-foreground/90">Daily messages</span>
         </div>
-        <span className={`text-[10px] font-mono ${low ? "text-amber-300" : "text-muted-foreground"}`}>
+        <span
+          className={`text-[10px] font-mono ${low ? "text-amber-300" : "text-muted-foreground"}`}
+        >
           {remaining}/{limit}
         </span>
       </div>

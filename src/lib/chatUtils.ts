@@ -57,9 +57,7 @@ export function fuzzyMatch(query: string, text: string): boolean {
 export function filterChats(chats: Chat[], query: string): Chat[] {
   if (!query.trim()) return chats;
   return chats.filter(
-    (c) =>
-      fuzzyMatch(query, c.title) ||
-      c.messages.some((m) => fuzzyMatch(query, m.content)),
+    (c) => fuzzyMatch(query, c.title) || c.messages.some((m) => fuzzyMatch(query, m.content)),
   );
 }
 
@@ -77,8 +75,20 @@ export const seedChats: Chat[] = [
     createdAt: Date.now() - 5 * DAY,
     updatedAt: Date.now() - 2 * HOUR,
     messages: [
-      { role: "user", content: "Refactor my AuthProvider to use a custom useAuth hook.", timestamp: Date.now() - 5 * DAY, assistantType: "code" },
-      { role: "assistant", model: "Claude Opus", content: "Sure — split the context into a provider and a typed hook for cleaner consumption.", timestamp: Date.now() - 2 * HOUR, assistantType: "code" },
+      {
+        role: "user",
+        content: "Refactor my AuthProvider to use a custom useAuth hook.",
+        timestamp: Date.now() - 5 * DAY,
+        assistantType: "code",
+      },
+      {
+        role: "assistant",
+        model: "Claude Opus",
+        content:
+          "Sure — split the context into a provider and a typed hook for cleaner consumption.",
+        timestamp: Date.now() - 2 * HOUR,
+        assistantType: "code",
+      },
     ],
   },
   {
@@ -91,8 +101,19 @@ export const seedChats: Chat[] = [
     createdAt: Date.now() - 4 * HOUR,
     updatedAt: Date.now() - 30 * 60000,
     messages: [
-      { role: "user", content: "Generate a futuristic hero image, deep purple aurora gradient.", timestamp: Date.now() - 4 * HOUR, assistantType: "vision" },
-      { role: "assistant", model: "GPT-5.4", content: "Drafted three variants — picking high-contrast composition for the hero.", timestamp: Date.now() - 30 * 60000, assistantType: "vision" },
+      {
+        role: "user",
+        content: "Generate a futuristic hero image, deep purple aurora gradient.",
+        timestamp: Date.now() - 4 * HOUR,
+        assistantType: "vision",
+      },
+      {
+        role: "assistant",
+        model: "GPT-5.4",
+        content: "Drafted three variants — picking high-contrast composition for the hero.",
+        timestamp: Date.now() - 30 * 60000,
+        assistantType: "vision",
+      },
     ],
   },
   {
@@ -105,8 +126,19 @@ export const seedChats: Chat[] = [
     createdAt: Date.now() - DAY - 2 * HOUR,
     updatedAt: Date.now() - DAY - HOUR,
     messages: [
-      { role: "user", content: "Summarize the attached earnings report into 5 bullets.", timestamp: Date.now() - DAY - 2 * HOUR, assistantType: "docs" },
-      { role: "assistant", model: "Gemini 3 Pro", content: "Revenue up 18% YoY, margin expansion driven by enterprise tier…", timestamp: Date.now() - DAY - HOUR, assistantType: "docs" },
+      {
+        role: "user",
+        content: "Summarize the attached earnings report into 5 bullets.",
+        timestamp: Date.now() - DAY - 2 * HOUR,
+        assistantType: "docs",
+      },
+      {
+        role: "assistant",
+        model: "Gemini 3 Pro",
+        content: "Revenue up 18% YoY, margin expansion driven by enterprise tier…",
+        timestamp: Date.now() - DAY - HOUR,
+        assistantType: "docs",
+      },
     ],
   },
   {
@@ -118,8 +150,19 @@ export const seedChats: Chat[] = [
     createdAt: Date.now() - 8 * DAY,
     updatedAt: Date.now() - 8 * DAY,
     messages: [
-      { role: "user", content: "Explain transformers like I'm five.", timestamp: Date.now() - 8 * DAY, assistantType: "general" },
-      { role: "assistant", model: "Hamza-X", content: "Imagine a room of friends each whispering hints about a sentence…", timestamp: Date.now() - 8 * DAY, assistantType: "general" },
+      {
+        role: "user",
+        content: "Explain transformers like I'm five.",
+        timestamp: Date.now() - 8 * DAY,
+        assistantType: "general",
+      },
+      {
+        role: "assistant",
+        model: "Hamza-X",
+        content: "Imagine a room of friends each whispering hints about a sentence…",
+        timestamp: Date.now() - 8 * DAY,
+        assistantType: "general",
+      },
     ],
   },
 ];

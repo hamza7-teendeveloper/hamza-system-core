@@ -105,13 +105,18 @@ function UsagePage() {
           <h2 className="mb-5 font-display text-lg font-semibold">Recent activity</h2>
           <div className="space-y-3">
             {ACTIVITY.map((a, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/[0.04]">
+              <div
+                key={i}
+                className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/[0.04]"
+              >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary/60">
                   <a.icon className="h-3.5 w-3.5 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium">{a.type}</div>
-                  <div className="truncate text-xs text-muted-foreground">{a.model} · {a.time}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {a.model} · {a.time}
+                  </div>
                 </div>
                 <div className="font-mono text-xs text-muted-foreground">-{a.cost}</div>
               </div>

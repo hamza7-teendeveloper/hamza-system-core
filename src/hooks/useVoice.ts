@@ -13,10 +13,7 @@ type RecognitionState = {
   error: string | null;
 };
 
-export function useSpeechRecognition(opts?: {
-  lang?: string;
-  onFinal?: (text: string) => void;
-}) {
+export function useSpeechRecognition(opts?: { lang?: string; onFinal?: (text: string) => void }) {
   const { lang = "en-US", onFinal } = opts ?? {};
   const recRef = useRef<any>(null);
   const finalRef = useRef<string>("");
@@ -35,7 +32,11 @@ export function useSpeechRecognition(opts?: {
   });
 
   const stop = useCallback(() => {
-    try { recRef.current?.stop(); } catch { /* noop */ }
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* noop */
+    }
   }, []);
 
   const start = useCallback(() => {
@@ -44,7 +45,11 @@ export function useSpeechRecognition(opts?: {
       return;
     }
     if (recRef.current) {
-      try { recRef.current.stop(); } catch { /* noop */ }
+      try {
+        recRef.current.stop();
+      } catch {
+        /* noop */
+      }
     }
 
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -58,10 +63,13 @@ export function useSpeechRecognition(opts?: {
     rec.onerror = (e: any) => {
       const code = e?.error ?? "error";
       const friendly =
-        code === "not-allowed" ? "Microphone permission denied."
-        : code === "no-speech" ? "No speech detected."
-        : code === "audio-capture" ? "No microphone found."
-        : `Voice error: ${code}`;
+        code === "not-allowed"
+          ? "Microphone permission denied."
+          : code === "no-speech"
+            ? "No speech detected."
+            : code === "audio-capture"
+              ? "No microphone found."
+              : `Voice error: ${code}`;
       setState((s) => ({ ...s, listening: false, error: friendly }));
     };
     rec.onend = () => {
@@ -102,21 +110,24 @@ export function useSpeechSynthesis() {
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
   const [speaking, setSpeaking] = useState(false);
 
-  const speak = useCallback((text: string) => {
-    if (!supported || !text.trim()) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.slice(0, 4000));
-      u.rate = 1;
-      u.pitch = 1;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(u);
-    } catch {
-      setSpeaking(false);
-    }
-  }, [supported]);
+  const speak = useCallback(
+    (text: string) => {
+      if (!supported || !text.trim()) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.slice(0, 4000));
+        u.rate = 1;
+        u.pitch = 1;
+        u.onstart = () => setSpeaking(true);
+        u.onend = () => setSpeaking(false);
+        u.onerror = () => setSpeaking(false);
+        window.speechSynthesis.speak(u);
+      } catch {
+        setSpeaking(false);
+      }
+    },
+    [supported],
+  );
 
   const cancel = useCallback(() => {
     if (!supported) return;
@@ -124,7 +135,12 @@ export function useSpeechSynthesis() {
     setSpeaking(false);
   }, [supported]);
 
-  useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);
+  useEffect(
+    () => () => {
+      if (supported) window.speechSynthesis.cancel();
+    },
+    [supported],
+  );
 
   return { supported, speaking, speak, cancel };
 }

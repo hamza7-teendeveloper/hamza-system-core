@@ -47,8 +47,7 @@ const account = [
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (url: string) =>
-    url === "/" ? pathname === "/" : pathname.startsWith(url);
+  const isActive = (url: string) => (url === "/" ? pathname === "/" : pathname.startsWith(url));
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -58,12 +57,8 @@ export function AppSidebar() {
             <Zap className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
           </div>
           <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="font-display text-sm font-bold tracking-tight">
-              HAMZA.SYS
-            </span>
-            <span className="text-[10px] font-mono text-muted-foreground">
-              v5 · AI Workspace
-            </span>
+            <span className="font-display text-sm font-bold tracking-tight">HAMZA.SYS</span>
+            <span className="text-[10px] font-mono text-muted-foreground">v5 · AI Workspace</span>
           </div>
         </Link>
       </SidebarHeader>

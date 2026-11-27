@@ -13,7 +13,12 @@ type State = {
 type Actions = {
   loadForUser: (userId: string) => Promise<void>;
   resetForGuest: () => void;
-  consume: (userId: string | null, chatId: string | null, model: string, assistantType: string) => void;
+  consume: (
+    userId: string | null,
+    chatId: string | null,
+    model: string,
+    assistantType: string,
+  ) => void;
 };
 
 export const useUsageStore = create<State & Actions>((set) => ({
@@ -23,10 +28,7 @@ export const useUsageStore = create<State & Actions>((set) => ({
   loaded: false,
 
   loadForUser: async (userId) => {
-    const [count, sub] = await Promise.all([
-      fetchTodayUsage(userId),
-      fetchSubscription(userId),
-    ]);
+    const [count, sub] = await Promise.all([fetchTodayUsage(userId), fetchSubscription(userId)]);
     set({
       used: count,
       limit: sub?.daily_limit ?? DEFAULT_LIMIT,
@@ -44,5 +46,4 @@ export const useUsageStore = create<State & Actions>((set) => ({
   },
 }));
 
-export const remainingMessages = (used: number, limit: number) =>
-  Math.max(0, limit - used);
+export const remainingMessages = (used: number, limit: number) => Math.max(0, limit - used);
